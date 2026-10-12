@@ -3,4 +3,27 @@
   <groupId>Project.software</groupId>
   <artifactId>FoodDeliverySystem</artifactId>
   <version>0.0.1-SNAPSHOT</version>
+  
+  <dependencies>
+  <dependency>
+    <groupId>com.formdev</groupId>
+    <artifactId>flatlaf</artifactId>
+    <version>3.7.2</version>
+</dependency>
+
+<dependency>
+    <groupId>org.kordamp.ikonli</groupId>
+    <artifactId>ikonli-swing</artifactId>
+    <version>12.3.1</version>
+</dependency>
+
+<dependency>
+    <groupId>org.kordamp.ikonli</groupId>
+    <artifactId>ikonli-feather-pack</artifactId>
+    <version>12.3.1</version>
+</dependency>
+
+  
+  
+  </dependencies>
 </project>
