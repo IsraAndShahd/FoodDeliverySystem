@@ -348,6 +348,12 @@ public class UserLogin extends JFrame  {
 		        feedbackLabel.setText("Login successful!");
 		        System.out.println("Username: " + username);
 	            System.out.println("Role: " + role);
+
+		        if (role.equals("Manager")) {
+		            new ManagerDashboard();
+		            dispose();
+		            return;
+		        }
 			}
 			
 			
