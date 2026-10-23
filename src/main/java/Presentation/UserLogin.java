@@ -330,7 +330,6 @@ public class UserLogin extends JFrame  {
 			field.setAlignmentX(Component.LEFT_ALIGNMENT);
 				}
 		
-	
 		private void login() {
 			String username = usernameField.getText().trim();
 			String password = new String(passwordField.getPassword());
