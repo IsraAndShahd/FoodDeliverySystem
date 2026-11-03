@@ -15,6 +15,10 @@ import Domain.OrderStatus;
 import Domain.Restaurant;
 import Notification.CustomerNotification;
 import Notification.InMemoryNotificationSender;
+import java.util.ArrayList;
+
+import Domain.MenuItem;
+import Domain.OrderItem;
 
 class OrderStatusServiceTest {
 
@@ -24,7 +28,11 @@ class OrderStatusServiceTest {
     @BeforeEach
     void setUp() {
         service = new OrderStatusService();
-        order = new Order(1, "Rana", new Restaurant(1, "Burger House", true, 0, 0), 2, 4);
+        Restaurant restaurant = new Restaurant(1, "Burger House", true, 0, 0);
+        MenuItem menuItem = new MenuItem(1, 1, "Classic Burger", 5.5, true);
+        ArrayList<OrderItem> orderItems = new ArrayList<OrderItem>();
+        orderItems.add(new OrderItem(menuItem, 2));
+        order = new Order(1, "Rana", restaurant, orderItems, 4);
     }
 
     @Test

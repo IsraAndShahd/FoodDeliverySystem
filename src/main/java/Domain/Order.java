@@ -22,29 +22,36 @@ public class Order {
     private OrderStatus status = OrderStatus.PENDING;
     private Driver driver;
     private final List<OrderObserver> observers = new ArrayList<OrderObserver>();
+    private final List<OrderItem> orderItems;
 
     /**
      * @param itemCount          number of items in the order, must be positive
      * @param deliveryDistanceKm distance from the restaurant to the customer, must be positive
      * @throws IllegalArgumentException if any argument is invalid
      */
-    public Order(int id, String customerName, Restaurant restaurant, int itemCount, double deliveryDistanceKm) {
+    public Order(int id, String customerName, Restaurant restaurant, List<OrderItem> orderItems, double deliveryDistanceKm) {
         if (customerName == null || customerName.trim().isEmpty()) {
             throw new IllegalArgumentException("Customer name must not be blank");
         }
         if (restaurant == null) {
             throw new IllegalArgumentException("Restaurant is required");
         }
-        if (itemCount <= 0) {
-            throw new IllegalArgumentException("Item count must be positive");
-        }
+        int totalItems = 0;
+    	for (OrderItem item : orderItems) {
+    		if (item == null || !item.getItem().isAvailable()) {
+    			throw new IllegalArgumentException("Order contains an invalid or unavailable item.");
+    		}
+    		totalItems += item.getQuantity();
+
+    	}
         if (deliveryDistanceKm <= 0) {
             throw new IllegalArgumentException("Delivery distance must be positive");
         }
+        this.orderItems = new ArrayList<OrderItem>(orderItems);
         this.id = id;
         this.customerName = customerName.trim();
         this.restaurant = restaurant;
-        this.itemCount = itemCount;
+        this.itemCount = totalItems;
         this.deliveryDistanceKm = deliveryDistanceKm;
     }
 
@@ -105,5 +112,18 @@ public class Order {
         for (OrderObserver observer : observers) {
             observer.onOrderChanged(this, description);
         }
+    }
+    
+    public List<OrderItem> getOrderItems() {
+    	return Collections.unmodifiableList(orderItems);
+    }
+
+    
+    public double calculateSubtotal() {
+    	double subtotal = 0;
+    	for (OrderItem item : orderItems) {
+    		subtotal += item.getSubtotal();
+    	}
+    	return subtotal;
     }
 }

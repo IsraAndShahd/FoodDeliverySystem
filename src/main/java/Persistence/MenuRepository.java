@@ -7,6 +7,7 @@ import java.util.Map;
 
 import Domain.MenuItem;
 
+
 /**
  * In-memory store of menu items.
  */
@@ -30,6 +31,9 @@ public class MenuRepository {
             }
         }
         return result;
+    }
+    public MenuItem findById(int id) {
+        return items.get(id);
     }
 
     public void removeByRestaurantId(int restaurantId) {

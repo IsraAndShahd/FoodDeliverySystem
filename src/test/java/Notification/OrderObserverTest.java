@@ -12,6 +12,10 @@ import Domain.Order;
 import Domain.OrderStatus;
 import Domain.Restaurant;
 import Services.OrderStatusService;
+import java.util.ArrayList;
+
+import Domain.MenuItem;
+import Domain.OrderItem;
 
 class OrderObserverTest {
 
@@ -21,7 +25,11 @@ class OrderObserverTest {
     @BeforeEach
     void setUp() {
         sender = mock(NotificationSender.class);
-        order = new Order(7, "Rana", new Restaurant(1, "Burger House", true, 0, 0), 2, 4);
+        Restaurant restaurant = new Restaurant(1, "Burger House", true, 0, 0);
+        MenuItem burger = new MenuItem(1, 1, "Classic Burger", 5.5, true);
+        ArrayList<OrderItem> orderItems = new ArrayList<OrderItem>();
+        orderItems.add(new OrderItem(burger, 2));
+        order = new Order(7, "Rana", restaurant, orderItems, 4);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package Presentation;
 
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -30,6 +31,7 @@ import Domain.MenuItem;
 import Domain.MotorcycleDriver;
 import Domain.Order;
 import Domain.Restaurant;
+import Domain.OrderItem;
 import Notification.CustomerNotification;
 import Notification.DriverNotification;
 import Notification.InMemoryNotificationSender;
@@ -145,17 +147,32 @@ public class ManagerDashboard extends JFrame {
         driverRepository.add(omar);
         driverRepository.add(lina);
 
-        addSampleOrder(1, "Rana", burger, 3, 4);
-        addSampleOrder(2, "Khaled", pizza, 8, 12);
-        addSampleOrder(3, "Noor", burger, 20, 18);
+        ArrayList<OrderItem> ranaItems = new ArrayList<OrderItem>();
+        ranaItems.add(new OrderItem(menuRepository.findById(1), 2));
+        ranaItems.add(new OrderItem(menuRepository.findById(2), 1));
+
+        ArrayList<OrderItem> khaledItems = new ArrayList<OrderItem>();
+        khaledItems.add(new OrderItem(menuRepository.findById(4), 4));
+        khaledItems.add(new OrderItem(menuRepository.findById(5), 4));
+
+        ArrayList<OrderItem> noorItems = new ArrayList<OrderItem>();
+        noorItems.add(new OrderItem(menuRepository.findById(1), 10));
+        noorItems.add(new OrderItem(menuRepository.findById(2), 10));
+
+        addSampleOrder(1, "Rana", burger, ranaItems, 4);
+        addSampleOrder(2, "Khaled", pizza, khaledItems, 12);
+        addSampleOrder(3, "Noor", burger, noorItems, 18);
     }
 
-    private void addSampleOrder(int id, String customer, Restaurant restaurant, int items, double km) {
-        Order order = new Order(id, customer, restaurant, items, km);
-        order.addObserver(new CustomerNotification(notificationSender));
-        order.addObserver(new RestaurantNotification(notificationSender));
-        order.addObserver(new DriverNotification(notificationSender));
-        orderRepository.add(order);
+    private void addSampleOrder(int id, String customer, Restaurant restaurant, List<OrderItem> items, double km) {
+
+    	Order order = new Order(id, customer, restaurant, items, km);
+
+    	order.addObserver(new CustomerNotification(notificationSender));
+    	order.addObserver(new RestaurantNotification(notificationSender));
+    	order.addObserver(new DriverNotification(notificationSender));
+
+    	orderRepository.add(order);
     }
 
     static DefaultTableModel readOnlyModel(String... columns) {

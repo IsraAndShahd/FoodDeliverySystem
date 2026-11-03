@@ -7,6 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import Domain.BicycleDriver;
+import Domain.CarDriver;
+import Domain.Driver;
+import Domain.DriverStatus;
+import Domain.ElectricVehicleDriver;
+import Domain.MotorcycleDriver;
+
 class DriverTest {
 
     @Test

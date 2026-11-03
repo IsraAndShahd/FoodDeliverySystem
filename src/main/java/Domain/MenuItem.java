@@ -9,7 +9,7 @@ public class MenuItem {
     private final int restaurantId;
     private String name;
     private double price;
-    private boolean available;
+    private boolean available; 
 
     /**
      * @throws IllegalArgumentException if the name is blank or the price is negative
@@ -50,5 +50,12 @@ public class MenuItem {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+    public void setPrice(double price) {
+        if (!Double.isFinite(price) || price < 0) {
+            throw new IllegalArgumentException("Price must be finite and non-negative");
+        }
+
+        this.price = price;
     }
 }

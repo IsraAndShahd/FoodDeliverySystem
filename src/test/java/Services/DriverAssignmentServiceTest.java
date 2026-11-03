@@ -19,6 +19,10 @@ import Notification.InMemoryNotificationSender;
 import Persistence.DriverRepository;
 import Strategy.FastestDriverStrategy;
 import Strategy.NearestDriverStrategy;
+import java.util.ArrayList;
+
+import Domain.MenuItem;
+import Domain.OrderItem;
 
 class DriverAssignmentServiceTest {
 
@@ -40,7 +44,10 @@ class DriverAssignmentServiceTest {
     }
 
     private Order order(double distanceKm, int items) {
-        return new Order(1, "Rana", restaurant, items, distanceKm);
+        MenuItem menuItem = new MenuItem(1, restaurant.getId(), "Classic Burger", 5.5, true);
+        ArrayList<OrderItem> orderItems = new ArrayList<OrderItem>();
+        orderItems.add(new OrderItem(menuItem, items));
+        return new Order(1, "Rana", restaurant, orderItems, distanceKm);
     }
 
     @Test
