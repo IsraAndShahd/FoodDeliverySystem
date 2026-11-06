@@ -39,8 +39,8 @@ public class ManageDrivers extends JPanel {
     private final JComboBox<String> typeCombo =
             new JComboBox<String>(new String[] {BICYCLE, MOTORCYCLE, CAR, ELECTRIC});
     private final JTextField batteryField = new JTextField("20", 4);
-    private final JTextField xField = new JTextField("0", 4);
-    private final JTextField yField = new JTextField("0", 4);
+    private final JTextField xField = new JTextField("", 4);
+    private final JTextField yField = new JTextField("", 4);
 
     private List<Driver> shown;
 
@@ -68,10 +68,13 @@ public class ManageDrivers extends JPanel {
         form.add(typeCombo);
         form.add(ManagerDashboard.label("Battery km"));
         form.add(batteryField);
-        form.add(ManagerDashboard.label("X"));
-        form.add(xField);
-        form.add(ManagerDashboard.label("Y"));
-        form.add(yField);
+        JButton mapButton = ManagerDashboard.primaryButton("Choose on Map");
+        mapButton.addActionListener(e -> MapLocationPicker.pick(this, (lat, lon) -> {
+            xField.setText(String.valueOf(lat));
+            yField.setText(String.valueOf(lon));
+            mapButton.setText("Location Selected");
+        }));
+        form.add(mapButton);
         form.add(addButton);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));

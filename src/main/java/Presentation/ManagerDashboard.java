@@ -24,18 +24,7 @@ import javax.swing.table.DefaultTableModel;
 
 import com.formdev.flatlaf.FlatLightLaf;
 
-import Domain.BicycleDriver;
-import Domain.CarDriver;
-import Domain.ElectricVehicleDriver;
-import Domain.MenuItem;
-import Domain.MotorcycleDriver;
-import Domain.Order;
-import Domain.Restaurant;
-import Domain.OrderItem;
-import Notification.CustomerNotification;
-import Notification.DriverNotification;
 import Notification.InMemoryNotificationSender;
-import Notification.RestaurantNotification;
 import Persistence.DriverRepository;
 import Persistence.MenuRepository;
 import Persistence.OrderRepository;
@@ -47,7 +36,7 @@ import Strategy.NearestDriverStrategy;
 
 /**
  * Main window of the manager: one tab per management screen.
- * Wires the in-memory repositories and services together and seeds sample data.
+ * Wires the repositories and services together.
  */
 public class ManagerDashboard extends JFrame {
 
@@ -55,23 +44,46 @@ public class ManagerDashboard extends JFrame {
     static final Color DARK_PURPLE = new Color(43, 38, 76);
     static final Color LIGHT_BACKGROUND = new Color(247, 245, 252);
     static final Color SELECTION = new Color(226, 220, 247);
-    static final String FONT = "Georgia";
+    static final String FONT = "Georgia"; 
 
-    private final RestaurantRepository restaurantRepository = new RestaurantRepository();
-    private final MenuRepository menuRepository = new MenuRepository();
-    private final DriverRepository driverRepository = new DriverRepository();
-    private final OrderRepository orderRepository = new OrderRepository();
+    private final RestaurantRepository restaurantRepository;
+    private final MenuRepository menuRepository;
+    private final DriverRepository driverRepository;
+    private final OrderRepository orderRepository;
     private final InMemoryNotificationSender notificationSender = new InMemoryNotificationSender();
 
     private final List<Runnable> refreshers = new ArrayList<Runnable>();
 
     public ManagerDashboard() {
+    	    this(new RestaurantRepository(), new MenuRepository(), new OrderRepository());
+    	}
+    	public ManagerDashboard(RestaurantRepository restaurantRepository, MenuRepository menuRepository) {
+            this(restaurantRepository, menuRepository, new OrderRepository());
+        }
+
+        public ManagerDashboard(RestaurantRepository restaurantRepository,
+                                MenuRepository menuRepository,
+                                OrderRepository orderRepository) {
+            this(restaurantRepository, menuRepository, orderRepository, new DriverRepository());
+        }
+
+        public ManagerDashboard(RestaurantRepository restaurantRepository,
+                                MenuRepository menuRepository,
+                                OrderRepository orderRepository,
+                                DriverRepository driverRepository) {
+            if (restaurantRepository == null || menuRepository == null || orderRepository == null || driverRepository == null) {
+                throw new IllegalArgumentException("Repositories cannot be null.");
+            }
+            this.restaurantRepository = restaurantRepository;
+            this.menuRepository = menuRepository;
+            this.orderRepository = orderRepository;
+            this.driverRepository = driverRepository;
+
         setTitle("Manager Dashboard");
         setSize(1100, 680);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        seedSampleData();
 
         DriverAssignmentService assignmentService =
                 new DriverAssignmentService(driverRepository, new NearestDriverStrategy());
@@ -120,61 +132,6 @@ public class ManagerDashboard extends JFrame {
         refresher.run();
     }
 
-    private void seedSampleData() {
-        Restaurant burger = new Restaurant(1, "Burger House", true, 0, 0);
-        Restaurant pizza = new Restaurant(2, "Pizza Palace", true, 5, 5);
-        Restaurant sushi = new Restaurant(3, "Sushi Corner", false, 8, 2);
-        restaurantRepository.add(burger);
-        restaurantRepository.add(pizza);
-        restaurantRepository.add(sushi);
-
-        menuRepository.add(new MenuItem(1, 1, "Classic Burger", 5.5, true));
-        menuRepository.add(new MenuItem(2, 1, "Cheese Fries", 2.5, true));
-        menuRepository.add(new MenuItem(3, 1, "Milkshake", 3.0, false));
-        menuRepository.add(new MenuItem(4, 2, "Margherita", 7.0, true));
-        menuRepository.add(new MenuItem(5, 2, "Pepperoni", 8.5, true));
-
-        BicycleDriver ali = new BicycleDriver(1, "Ali");
-        ali.setLocation(1, 1);
-        MotorcycleDriver sara = new MotorcycleDriver(2, "Sara");
-        sara.setLocation(3, 4);
-        CarDriver omar = new CarDriver(3, "Omar");
-        omar.setLocation(10, 10);
-        ElectricVehicleDriver lina = new ElectricVehicleDriver(4, "Lina", 12);
-        lina.setLocation(2, 2);
-        driverRepository.add(ali);
-        driverRepository.add(sara);
-        driverRepository.add(omar);
-        driverRepository.add(lina);
-
-        ArrayList<OrderItem> ranaItems = new ArrayList<OrderItem>();
-        ranaItems.add(new OrderItem(menuRepository.findById(1), 2));
-        ranaItems.add(new OrderItem(menuRepository.findById(2), 1));
-
-        ArrayList<OrderItem> khaledItems = new ArrayList<OrderItem>();
-        khaledItems.add(new OrderItem(menuRepository.findById(4), 4));
-        khaledItems.add(new OrderItem(menuRepository.findById(5), 4));
-
-        ArrayList<OrderItem> noorItems = new ArrayList<OrderItem>();
-        noorItems.add(new OrderItem(menuRepository.findById(1), 10));
-        noorItems.add(new OrderItem(menuRepository.findById(2), 10));
-
-        addSampleOrder(1, "Rana", burger, ranaItems, 4);
-        addSampleOrder(2, "Khaled", pizza, khaledItems, 12);
-        addSampleOrder(3, "Noor", burger, noorItems, 18);
-    }
-
-    private void addSampleOrder(int id, String customer, Restaurant restaurant, List<OrderItem> items, double km) {
-
-    	Order order = new Order(id, customer, restaurant, items, km);
-
-    	order.addObserver(new CustomerNotification(notificationSender));
-    	order.addObserver(new RestaurantNotification(notificationSender));
-    	order.addObserver(new DriverNotification(notificationSender));
-
-    	orderRepository.add(order);
-    }
-
     static DefaultTableModel readOnlyModel(String... columns) {
         return new DefaultTableModel(columns, 0) {
             @Override
@@ -204,7 +161,7 @@ public class ManagerDashboard extends JFrame {
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setPreferredSize(new Dimension(button.getPreferredSize().width + 10, 34));
         return button;
-    }
+    } 
 
     static JLabel label(String text) {
         JLabel label = new JLabel(text);

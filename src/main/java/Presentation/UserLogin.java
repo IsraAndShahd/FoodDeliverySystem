@@ -1,386 +1,430 @@
+
 package Presentation;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.util.ArrayList;
+
 import com.formdev.flatlaf.FlatLightLaf;
-import org.kordamp.ikonli.swing.FontIcon;
-import org.kordamp.ikonli.feather.Feather;
 
+import Domain.Role;
+import Domain.User;
+import Persistence.UserRepository;
+import Services.AuthenticationService;
+import Persistence.RestaurantRepository;
+import Persistence.MenuRepository;
+import Persistence.OrderRepository;
+import Persistence.DataManager;
+import Persistence.DriverRepository;
 
+public class UserLogin extends JFrame {
 
-public class UserLogin extends JFrame  {
-	private JTextField usernameField; 
-	private JPasswordField passwordField;
-	private JButton login,forgotPasswordButton, newaccountButton;
-	private JComboBox<String> roleComboBox;
+    private JTextField usernameField;
+    private JPasswordField passwordField;
+    private JComboBox<String> roleComboBox;
     private JLabel feedbackLabel;
 
-	
-	JLabel title, usernameLabel, passwordLabel,subtitle, roleLabel, userIconLabel,lockIconLabel, accountLabel ;
-	JPanel background, card,usernamePanel, forgotPanel,passwordPanel, mainPanel ;
-	
-	 Color purple = new Color(115, 91, 205);
-     Color darkPurple = new Color(43, 38, 76);
-     Color lightBackground = new Color(247, 245, 252);
-     Color textColor = new Color(48, 43, 72);
-     Color gray = new Color(128, 128, 128);
-	
+    private final Color purple = new Color(115, 91, 205);
+    private final Color darkPurple = new Color(43, 38, 76);
+    private final Color textColor = new Color(48, 43, 72);
+    private final Color gray = new Color(128, 128, 128);
 
-	    
-	
-	public UserLogin() {
-		 setTitle("User Login");
-		 setSize(1000, 680);
-		 setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		 setLocationRelativeTo(null);
-	   
-		
-	     
-		
-		card = new JPanel(); 
-		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-		card.setBackground(Color.WHITE);
-		card.setOpaque(true);
-		card.setBorder(BorderFactory.createCompoundBorder(
+    // Shared repository for login and registration
+    private static final RestaurantRepository RESTAURANT_REPOSITORY =
+            new RestaurantRepository();
+
+    private static final MenuRepository MENU_REPOSITORY =
+            new MenuRepository();
+    private static final OrderRepository ORDER_REPOSITORY =
+            new OrderRepository(); 
+
+    private static String loggedInCustomerName;
+
+    public static void clearCustomerSession() {
+        loggedInCustomerName = null;
+    }
+
+    public static String getLoggedInCustomerName() {
+        return loggedInCustomerName;
+    }
+
+    public static String getLoggedInCustomerInitials() {
+        String username = loggedInCustomerName;
+        if (username == null || username.trim().isEmpty()) return "?";
+        String[] parts = username.trim().split("[\\s._-]+");
+        String initials = parts[0].substring(0, 1);
+        if (parts.length > 1) {
+            initials += parts[parts.length - 1].substring(0, 1);
+        } else if (parts[0].length() > 1) {
+            initials += parts[0].substring(1, 2);
+        }
+        return initials.toUpperCase(java.util.Locale.ROOT);
+    }
+
+
+    private static final DriverRepository DRIVER_REPOSITORY = new DriverRepository();
+
+    private static final UserRepository USER_REPOSITORY =
+            createUserRepository();
+
+    private static final AuthenticationService AUTHENTICATION_SERVICE =
+            new AuthenticationService(USER_REPOSITORY);
+
+    private static final DataManager DATA_MANAGER =
+            new DataManager(RESTAURANT_REPOSITORY, MENU_REPOSITORY, USER_REPOSITORY, ORDER_REPOSITORY, DRIVER_REPOSITORY);
+
+    static {
+        try {
+            DATA_MANAGER.loadAll();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Cannot load saved data: " + e.getMessage(), e);
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                DATA_MANAGER.saveAll();
+            } catch (java.io.IOException e) {
+                System.err.println("Cannot save data: " + e.getMessage());
+            }
+        }));
+    }
+
+
+
+    private static UserRepository createUserRepository() {
+
+        UserRepository repository =
+                new UserRepository(new ArrayList<User>());
+
+        // Default manager account
+        repository.addUser(
+                new User("admin", "1234", Role.MANAGER));
+
+        return repository;
+    }
+
+    public UserLogin() {
+
+        setTitle("Violet | Login");
+        setSize(1000, 680);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Color.WHITE);
+
+        card.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(new Color(228, 222, 243), 1),
-                new EmptyBorder(30, 32, 28, 32)
-        ));
-		card.setPreferredSize(new Dimension(430, 550));
+                new EmptyBorder(30, 32, 28, 32)));
 
-		
-		title = new JLabel ("Welcome Back");
-		title.setFont(new Font("Georgia", Font.BOLD, 28));
-		title.setForeground(darkPurple);
-		title.setAlignmentX(Component.CENTER_ALIGNMENT);
-		title.setPreferredSize(new Dimension(320, 40));
-		title.setMaximumSize(new Dimension(320, 40));
-		
-		subtitle = new JLabel("Sign in to your account to continue."); 
-		subtitle.setFont(new Font("Georgia", Font.PLAIN, 14));
-		subtitle.setForeground(gray);
-		subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-		
-		subtitle.setPreferredSize(new Dimension(320, 25));
-		subtitle.setMaximumSize(new Dimension(320, 25));
-		
-		card.add(Box.createVerticalStrut(25));
+        card.setPreferredSize(new Dimension(430, 550));
+
+        // Title
+        JLabel title = new JLabel("Welcome Back");
+        title.setFont(new Font("Georgia", Font.BOLD, 28));
+        title.setForeground(darkPurple);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subtitle = new JLabel(
+                "Sign in to your account to continue.");
+
+        subtitle.setFont(new Font("Georgia", Font.PLAIN, 14));
+        subtitle.setForeground(gray);
+        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        card.add(Box.createVerticalStrut(20));
         card.add(title);
         card.add(Box.createVerticalStrut(7));
         card.add(subtitle);
-        card.add(Box.createVerticalStrut(25));
-		
-        
-		usernameLabel = new JLabel ("USERNAME");
-		styleLabel(usernameLabel);
-		
-		
-		usernameField = new JTextField();
-		stylefield(usernameField);
-		
-		usernameField.putClientProperty(
-			    "JTextField.placeholderText",
-			    "Enter your username"  
-			);
-		
-		FontIcon userIcon = FontIcon.of(Feather.USER, 18);
-		userIcon.setIconColor(purple);
+        card.add(Box.createVerticalStrut(27));
 
-		
-		usernamePanel = new JPanel(new BorderLayout(10, 0));
-		usernamePanel.setBackground(new Color(250, 249, 253));
+        // Username
+        JLabel usernameLabel = createLabel("USERNAME");
+        usernameField = createField("Enter your username");
 
-		usernamePanel.setBorder(BorderFactory.createCompoundBorder(
-		        new LineBorder(new Color(225, 220, 238), 1),
-		        new EmptyBorder(0, 10, 0, 10)));
-		
-		userIconLabel = new JLabel(userIcon);
-		userIconLabel.setPreferredSize(new Dimension(28, 28));
-		userIconLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        addField(card, usernameLabel, usernameField);
 
-		usernamePanel.add(userIconLabel, BorderLayout.WEST);
-		usernamePanel.add(usernameField, BorderLayout.CENTER);
+        // Password
+        card.add(Box.createVerticalStrut(16));
 
-		usernamePanel.setMaximumSize(new Dimension(320, 42));
-		usernamePanel.setPreferredSize(new Dimension(320, 42));
-		usernamePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel passwordLabel = createLabel("PASSWORD");
 
-		
-		usernamePanel.setOpaque(true);
-		
-		 card.add(usernameLabel);
-		 card.add(Box.createVerticalStrut(7));
-		 card.add(usernamePanel);
-		 card.add(Box.createVerticalStrut(15));
+        passwordField = new JPasswordField();
+        styleField(passwordField);
 
-	     forgotPanel = new JPanel(
-	    	        new FlowLayout(FlowLayout.CENTER, 0, 0)
-	    	);
+        passwordField.putClientProperty(
+                "JTextField.placeholderText",
+                "Enter your password");
 
-	    	forgotPanel.setBackground(Color.WHITE);
-	    	forgotPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-	    	forgotPanel.setPreferredSize(new Dimension(320, 25));
-	    	forgotPanel.setMaximumSize(new Dimension(320, 25));
+        addField(card, passwordLabel, passwordField);
 
-	    	forgotPasswordButton =
-	    	        new JButton("Forgot your password?");
+        // Account type
+        card.add(Box.createVerticalStrut(16));
 
-	    	forgotPasswordButton.setFont(
-	    	        new Font("Georgia", Font.PLAIN, 11)
-	    	);
+        JLabel roleLabel = createLabel("ACCOUNT TYPE");
 
-	    	forgotPasswordButton.setForeground(purple);
-	    	forgotPasswordButton.setBorderPainted(false);
-	    	forgotPasswordButton.setContentAreaFilled(false);
-	    	forgotPasswordButton.setFocusPainted(false);
-	    	forgotPasswordButton.setMargin(new Insets(0, 0, 0, 0));
-	    	forgotPasswordButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        roleComboBox = new JComboBox<>(
+                new String[]{"Customer", "Manager"});
 
-	    	
-	    	
-		passwordLabel = new JLabel("PASSWORD");
-		styleLabel(passwordLabel);
-		passwordField = new JPasswordField();
-		stylefield(passwordField);
-		
-		passwordField.putClientProperty(
-			    "JTextField.placeholderText",
-			    "Enter your password"
-			);
-		
-		
-		FontIcon lockIcon = FontIcon.of(Feather.LOCK, 18);
-		lockIcon.setIconColor(purple);
+        roleComboBox.setFont(new Font("Georgia", Font.PLAIN, 14));
+        roleComboBox.setForeground(textColor);
+        roleComboBox.setBackground(Color.WHITE);
+        roleComboBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-		passwordPanel = new JPanel(new BorderLayout(10, 0));
-		passwordPanel.setBackground(new Color(250, 249, 253));
+        roleComboBox.setMaximumSize(new Dimension(320, 42));
+        roleComboBox.setPreferredSize(new Dimension(320, 42));
 
-		passwordPanel.setBorder(BorderFactory.createCompoundBorder(
-		        new LineBorder(new Color(225, 220, 238), 1),
-		        new EmptyBorder(0, 10, 0, 10)
-		));
+        card.add(roleLabel);
+        card.add(Box.createVerticalStrut(7));
+        card.add(roleComboBox);
 
-		lockIconLabel = new JLabel(lockIcon);
-		lockIconLabel.setPreferredSize(new Dimension(28, 28));
-		lockIconLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        // Feedback
+        card.add(Box.createVerticalStrut(12));
 
-		passwordPanel.add(lockIconLabel, BorderLayout.WEST);
-		passwordPanel.add(passwordField, BorderLayout.CENTER);
+        feedbackLabel = new JLabel(" ");
+        feedbackLabel.setFont(new Font("Georgia", Font.PLAIN, 12));
+        feedbackLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-		passwordPanel.setPreferredSize(new Dimension(320, 42));
-		passwordPanel.setMinimumSize(new Dimension(320, 42));
-		passwordPanel.setMaximumSize(new Dimension(320, 42));
-		passwordPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		passwordPanel.setOpaque(true);
-		
+        card.add(feedbackLabel);
+        card.add(Box.createVerticalStrut(8));
 
-		//review this 
-		card.add(passwordLabel);
-		card.add(Box.createVerticalStrut(7));
-		card.add(passwordPanel);
-		card.add(Box.createVerticalStrut(15));
-	   
+        // Login button
+        JButton loginButton = new JButton("Login");
+        stylePrimaryButton(loginButton);
 
+        loginButton.addActionListener(e -> login());
 
-	    card.add(Box.createVerticalStrut(10));
-	     
-	     roleLabel = new JLabel("ACCOUNT TYPE");
-	     styleLabel(roleLabel);
-	     
-	     roleComboBox = new JComboBox<>(
-	    		 new String[] {"Customer", "Manager"}
-	    		 );
-	     
-	     roleComboBox.setFont(new Font("Georgia", Font.PLAIN, 14));
-	     roleComboBox.setForeground(textColor);
-	     roleComboBox.setBackground(Color.WHITE);
-	     roleComboBox.setAlignmentX(Component.CENTER_ALIGNMENT);	     
-	     roleComboBox.setPreferredSize(new Dimension(320, 42));
-	     roleComboBox.setMinimumSize(new Dimension(320, 42));
-	     roleComboBox.setMaximumSize(new Dimension(320, 42));
-	     
-	     card.add(roleLabel);
-	     card.add(Box.createVerticalStrut(7));
-	     card.add(roleComboBox);
-	     card.add(Box.createVerticalStrut(15));
-	     forgotPanel.add(forgotPasswordButton);
-	     card.add(forgotPanel);
-	    	
-	     
-	     
-	     feedbackLabel = new JLabel(" ");
-	     feedbackLabel.setFont(new Font("Georgia", Font.PLAIN, 12));
-	     feedbackLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(loginButton);
 
-	     card.add(feedbackLabel);
-	     card.add(Box.createVerticalStrut(8));
-	    		 
+        // Create account section
+        card.add(Box.createVerticalStrut(14));
 
-		login = new JButton("Login"); 
-		login.setFont(new Font("Georgia", Font.BOLD, 14));
-		login.setForeground(Color.WHITE);
-	    login.setBackground(purple);
-	    login.setPreferredSize(new Dimension(320, 42));
-	    login.setMinimumSize(new Dimension(320, 42));
-	    login.setMaximumSize(new Dimension(320, 42));
-	    login.setAlignmentX(Component.CENTER_ALIGNMENT);
-	    
-	    
-        accountLabel = new JLabel("Don't have an account yet?");
+        JLabel accountLabel = new JLabel(
+                "Don't have an account yet?");
+
         accountLabel.setFont(new Font("Georgia", Font.PLAIN, 12));
         accountLabel.setForeground(gray);
         accountLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        accountLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        accountLabel.setPreferredSize(new Dimension(320, 20));
-        accountLabel.setMaximumSize(new Dimension(320, 20));
-        
-        
-        
-        newaccountButton = new JButton("Create New Account");
-        newaccountButton.setFont(new Font("Georgia", Font.BOLD, 12));
-        newaccountButton.setForeground(purple);
-        newaccountButton.setBackground(Color.WHITE);
-        newaccountButton.setBorder(BorderFactory.createLineBorder(purple, 1));
-        
-        newaccountButton.setFocusPainted(false);
-        newaccountButton.setPreferredSize(new Dimension(320, 38));
-        newaccountButton.setMaximumSize(new Dimension(320, 38));
-        newaccountButton.setMinimumSize(new Dimension(320, 38));
-        newaccountButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        
-        
-        card.add(login);
-        card.add(Box.createVerticalStrut(12));
-        
+
         card.add(accountLabel);
         card.add(Box.createVerticalStrut(6));
-        
-        card.add(newaccountButton);
-        
-        
-        
-       
-        
-        
-        login.addActionListener(e -> login());
-        
 
-        
-        ImageIcon backgroundIcon = new ImageIcon(
-        	    getClass().getResource("/images/food_delivery.png")
-        	);
+        JButton createAccountButton =
+                new JButton("Create New Account");
 
-        	Image backgroundImage = backgroundIcon.getImage();
+        createAccountButton.setFont(
+                new Font("Georgia", Font.BOLD, 12));
 
-        	mainPanel = new JPanel(new GridBagLayout()) {
-        	    @Override
-        	    protected void paintComponent(Graphics g) {
-        	        super.paintComponent(g);
+        createAccountButton.setForeground(purple);
+        createAccountButton.setBackground(Color.WHITE);
+        createAccountButton.setBorder(new LineBorder(purple, 1));
+        createAccountButton.setFocusPainted(false);
+        createAccountButton.setCursor(
+                new Cursor(Cursor.HAND_CURSOR));
 
-        	        Graphics2D g2 = (Graphics2D) g;
-        	        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-        	                            RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        createAccountButton.setMaximumSize(
+                new Dimension(320, 38));
 
-        	        g2.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-        	    }
-        	};
+        createAccountButton.setPreferredSize(
+                new Dimension(320, 38));
 
-        	GridBagConstraints gbc = new GridBagConstraints();
+        createAccountButton.setAlignmentX(
+                Component.CENTER_ALIGNMENT);
 
-        	gbc.gridx = 0;
-        	gbc.gridy = 0;
-        	gbc.weightx = 1.0;
-        	gbc.weighty = 1.0;
-        	gbc.anchor = GridBagConstraints.EAST;
-        	gbc.insets = new Insets(0, 0, 0, 25);
+        // Open registration screen using the same repository
+        createAccountButton.addActionListener(e -> {
+            new UserRegistration(USER_REPOSITORY);
+            dispose();
+        });
 
-        	mainPanel.add(card, gbc);
+        card.add(createAccountButton);
 
+        // Background panel
+        JPanel mainPanel = new JPanel(new GridBagLayout()) {
+
+            private final Image backgroundImage = loadBackground();
+
+            @Override
+            protected void paintComponent(Graphics g) {
+
+                super.paintComponent(g);
+
+                if (backgroundImage != null) {
+
+                    Graphics2D g2 = (Graphics2D) g.create();
+
+                    g2.setRenderingHint(
+                            RenderingHints.KEY_INTERPOLATION,
+                            RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+
+                    g2.drawImage(
+                            backgroundImage,
+                            0, 0,
+                            getWidth(), getHeight(),
+                            this);
+
+                    g2.dispose();
+
+                } else {
+
+                    g.setColor(new Color(247, 245, 252));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                }
+            }
+        };
+
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        gbc.weighty = 1;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = new Insets(0, 0, 0, 25);
+
+        mainPanel.add(card, gbc);
 
         setContentPane(mainPanel);
-        
-        getRootPane().setDefaultButton(login);
 
-		
-		setVisible(true);
-	}
-	
-		private void styleLabel(JLabel label) {
-			label.setFont(new Font("Georgia", Font.BOLD, 12));
-			label.setForeground(textColor);
-			label.setPreferredSize(
-			        new Dimension(320, label.getPreferredSize().height));
-			label.setMaximumSize(
-			        new Dimension(320, label.getPreferredSize().height));
+        getRootPane().setDefaultButton(loginButton);
 
-			label.setHorizontalAlignment(SwingConstants.LEFT);
-			label.setAlignmentX(Component.CENTER_ALIGNMENT);
-		}
-		private void stylefield(JTextField field) {
-			field.setFont(new Font("Georgia", Font.BOLD, 15));
-			field.setForeground(textColor);
-			field.setBackground(new Color(250, 249, 253));
-			field.setAlignmentX(Component.LEFT_ALIGNMENT);
-			
-			field.setBorder(new EmptyBorder(8, 5, 8, 5));
-				   
-			field.setPreferredSize(new Dimension(250, 42));
-			field.setMinimumSize(new Dimension(100, 42));
-		    field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-			field.setAlignmentX(Component.LEFT_ALIGNMENT);
-				}
-		
-		private void login() {
-			String username = usernameField.getText().trim();
-			String password = new String(passwordField.getPassword());
-			String role = roleComboBox.getSelectedItem().toString();
-			
-			if (username.isEmpty() || password.isEmpty()) {
-				feedbackLabel.setForeground(Color.red);
-				feedbackLabel.setText("Please enter all fields");
-				
-			}else if ((username.equals("admin") && password.equals("1234") && role.equals("Manager"))
-					  || (username.equals("customer") && password.equals("1234") && role.equals("Customer"))
-		    ) {
+        setVisible(true);
+    }
 
-		        feedbackLabel.setForeground(new Color(40, 140, 95));
-		        feedbackLabel.setText("Login successful!");
-		        System.out.println("Username: " + username);
-	            System.out.println("Role: " + role);
+    private Image loadBackground() {
 
-		        if (role.equals("Manager")) {
-		            new ManagerDashboard();
-		            dispose();
-		            return;
-		        }
-			}
-			
-			
-			
-			else {
-				 feedbackLabel.setForeground(Color.RED);
-			     feedbackLabel.setText("Invalid login details.");
+        java.net.URL resource =
+                getClass().getResource("/images/food_delivery.png");
 
-			    }
+        return resource == null
+                ? null
+                : new ImageIcon(resource).getImage();
+    }
 
-			    passwordField.setText("");
-				  
-		        }
-			
+    private JLabel createLabel(String text) {
 
-		public static void main(String [] args) {
-			
-			UIManager.put("TextField.placeholderForeground",new Color(180, 180, 180));
-			UIManager.put("PasswordField.placeholderForeground",new Color(180, 180, 180));
-			FlatLightLaf.setup();
+        JLabel label = new JLabel(text);
 
-			new UserLogin();
-		}
-		
-		
-		
-		
-	}
-	
+        label.setFont(new Font("Georgia", Font.BOLD, 12));
+        label.setForeground(textColor);
+        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.setMaximumSize(new Dimension(320, 20));
 
+        return label;
+    }
 
+    private JTextField createField(String placeholder) {
+
+        JTextField field = new JTextField();
+
+        styleField(field);
+
+        field.putClientProperty(
+                "JTextField.placeholderText", placeholder);
+
+        return field;
+    }
+
+    private void styleField(JTextField field) {
+
+        field.setFont(new Font("Georgia", Font.BOLD, 15));
+        field.setForeground(textColor);
+        field.setBackground(new Color(250, 249, 253));
+        field.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        field.setMaximumSize(new Dimension(320, 42));
+        field.setPreferredSize(new Dimension(320, 42));
+    }
+
+    private void addField(
+            JPanel card, JLabel label, JTextField field) {
+
+        card.add(label);
+        card.add(Box.createVerticalStrut(7));
+        card.add(field);
+    }
+
+    private void stylePrimaryButton(JButton button) {
+
+        button.setFont(new Font("Georgia", Font.BOLD, 14));
+        button.setForeground(Color.WHITE);
+        button.setBackground(purple);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        button.setMaximumSize(new Dimension(320, 42));
+        button.setPreferredSize(new Dimension(320, 42));
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
+    }
+
+    private void login() {
+
+        String username = usernameField.getText().trim();
+
+        String password =
+                new String(passwordField.getPassword());
+
+        Role selectedRole =
+                "Manager".equals(roleComboBox.getSelectedItem())
+                ? Role.MANAGER
+                : Role.CUSTOMER;
+
+        if (username.isEmpty() || password.isEmpty()) {
+
+            showFeedback(
+                    "Please enter your username and password.",
+                    Color.RED);
+
+            return;
+        }
+
+        User user =
+                AUTHENTICATION_SERVICE.authenticate(
+                        username, password);
+
+        if (user == null || user.getRole() != selectedRole) {
+
+            showFeedback(
+                    "Invalid login details.",
+                    Color.RED);
+
+            passwordField.setText("");
+
+            return;
+        }
+
+        loggedInCustomerName = user.getRole() == Role.CUSTOMER ? user.getUsername() : null;
+
+        if (user.getRole() == Role.MANAGER) {
+            new ManagerDashboard(RESTAURANT_REPOSITORY, MENU_REPOSITORY, ORDER_REPOSITORY, DRIVER_REPOSITORY);
+        } else {
+        	new RestaurantList(RESTAURANT_REPOSITORY, MENU_REPOSITORY, ORDER_REPOSITORY);
+        }
+
+        dispose();
+    }
+
+    private void showFeedback(String message, Color color) {
+
+        feedbackLabel.setForeground(color);
+        feedbackLabel.setText(message);
+    }
+
+    public static void main(String[] args) {
+
+        UIManager.put(
+                "TextField.placeholderForeground",
+                new Color(180, 180, 180));
+
+        UIManager.put(
+                "PasswordField.placeholderForeground",
+                new Color(180, 180, 180));
+
+        FlatLightLaf.setup();
+
+        SwingUtilities.invokeLater(UserLogin::new);
+    }
+}

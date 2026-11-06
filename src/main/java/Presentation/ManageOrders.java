@@ -109,18 +109,39 @@ public class ManageOrders extends JPanel {
         shown = orderRepository.findAll();
         model.setRowCount(0);
         for (Order o : shown) {
-            model.addRow(new Object[] {"#" + o.getId(), o.getCustomerName(), o.getRestaurant().getName(),
-                    o.getItemCount(), o.getDeliveryDistanceKm(),
-                    String.format(Locale.US, "%.2f", deliveryService.calculateDeliveryFee(o.getDeliveryDistanceKm())),
-                    deliveryService.isWithinDeliveryZone(o) ? "Yes" : "No",
-                    o.getStatus(), o.getDriver() == null ? "-" : o.getDriver().getName()});
+            double distance = o.getDeliveryDistanceKm();
+
+            String distanceText = distance > 0
+                    ? String.format(Locale.US, "%.2f", distance)
+                    : "Not calculated";
+
+            String deliveryFee = distance > 0
+                    ? String.format(Locale.US, "%.2f",
+                            deliveryService.calculateDeliveryFee(distance))
+                    : "2.49";
+
+            String withinZone = distance > 0
+                    ? (deliveryService.isWithinDeliveryZone(o) ? "Yes" : "No")
+                    : "Unknown";
+
+            model.addRow(new Object[] {
+                    "#" + o.getId(),
+                    o.getCustomerName(),
+                    o.getRestaurant().getName(),
+                    o.getItemCount(),
+                    distanceText,
+                    deliveryFee,
+                    withinZone,
+                    o.getStatus(),
+                    o.getDriver() == null ? "-" : o.getDriver().getName()
+            });
         }
         if (selectedRow >= 0 && selectedRow < model.getRowCount()) {
             table.setRowSelectionInterval(selectedRow, selectedRow);
         }
         loadNextStatuses();
 
-        StringBuilder log = new StringBuilder();
+        StringBuilder log = new StringBuilder(); 
         for (String message : notificationSender.getMessages()) {
             log.append(message).append('\n');
         }

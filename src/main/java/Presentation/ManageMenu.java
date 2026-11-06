@@ -5,6 +5,9 @@ import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.io.File;
+import java.io.IOException;
+import javax.swing.JOptionPane;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -37,6 +40,7 @@ public class ManageMenu extends JPanel {
 
     private List<MenuItem> shown = new ArrayList<MenuItem>();
     private boolean refreshing;
+    private File selectedImage;
 
     public ManageMenu(RestaurantRepository restaurantRepository, MenuRepository menuRepository) {
         this.restaurantRepository = restaurantRepository;
@@ -67,10 +71,22 @@ public class ManageMenu extends JPanel {
         top.add(nameField);
         top.add(ManagerDashboard.label("Price"));
         top.add(priceField);
+        JButton imageButton = ManagerDashboard.primaryButton("Choose Image");
+        imageButton.addActionListener(e -> {
+            File image = ImageManager.choose(this);
+            if (image != null) {
+                selectedImage = image;
+                imageButton.setText("Image Selected");
+            }
+        });
+        top.add(imageButton);
         top.add(addButton);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         actions.setOpaque(false);
+        JButton editImageButton = ManagerDashboard.primaryButton("Add / Change Image");
+        editImageButton.addActionListener(e -> editSelectedImage());
+        actions.add(editImageButton);
         actions.add(toggleButton);
         actions.add(removeButton);
 
@@ -114,13 +130,37 @@ public class ManageMenu extends JPanel {
         }
         try {
             double price = ManagerDashboard.parseNumber(priceField.getText(), "Price");
-            menuRepository.add(new MenuItem(menuRepository.nextId(), restaurant.getId(),
-                    nameField.getText(), price, true));
+            MenuItem item = new MenuItem(menuRepository.nextId(), restaurant.getId(),
+                    nameField.getText(), price, true);
+            if (selectedImage != null) {
+                ImageManager.save(selectedImage, "items", item.getId());
+                selectedImage = null;
+            }
+            menuRepository.add(item);
             nameField.setText("");
             priceField.setText("");
             showItems();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Could not save image: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             ManagerDashboard.showError(this, e);
+        }
+    }
+
+    private void editSelectedImage() {
+        MenuItem item = selected();
+        if (item == null) return;
+
+        File image = ImageManager.choose(this);
+        if (image == null) return;
+
+        try {
+            ImageManager.save(image, "items", item.getId());
+            JOptionPane.showMessageDialog(this,
+                    "Image saved for " + item.getName() + ".");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Could not save image: " + e.getMessage());
         }
     }
 
@@ -139,6 +179,7 @@ public class ManageMenu extends JPanel {
             return;
         }
         menuRepository.remove(item.getId());
+        ImageManager.remove("items", item.getId());
         showItems();
     }
 
