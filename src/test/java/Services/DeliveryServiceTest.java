@@ -30,7 +30,7 @@ class DeliveryServiceTest {
     void feeIsBaseFeePlusPerKilometreCharge() {
         assertEquals(7.0, service.calculateDeliveryFee(10), 0.0001);
     }
-
+ 
     @Test
     void nonPositiveDistanceIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> service.calculateDeliveryFee(0));

@@ -26,7 +26,7 @@ class OrderStatusServiceTest {
     private Order order;
 
     @BeforeEach
-    void setUp() {
+    void setUp() { 
         service = new OrderStatusService();
         Restaurant restaurant = new Restaurant(1, "Burger House", true, 0, 0);
         MenuItem menuItem = new MenuItem(1, 1, "Classic Burger", 5.5, true);

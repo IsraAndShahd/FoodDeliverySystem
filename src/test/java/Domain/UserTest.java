@@ -21,14 +21,14 @@ class UserTest {
 		assertEquals("password123", user.getPassword());
 		assertEquals(Role.CUSTOMER, user.getRole());
 
-	}
+	} 
 	@Test 
 	void testEmptyUsername() {
 		assertThrows(IllegalArgumentException.class, () -> {
 			new User (" ", "password123", Role.CUSTOMER);
 		});
 		
-		assertThrows(IllegalArgumentException.class, () -> {
+		assertThrows(IllegalArgumentException.class, () -> { 
 			new User (null , "password123", Role.CUSTOMER);
 		});
 		 
@@ -50,4 +50,4 @@ class UserTest {
 		});
 	}
 
-}
+} 
