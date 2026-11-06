@@ -1,0 +1,16 @@
+17	1	Crane Bashka	23.0	true
+18	1	Bulldozer	22.0	true
+19	1	Volcano	20.0	true
+20	1	Bobcat	18.0	true
+21	2	Baqlawa	15.0	true
+22	2	Warbat	16.5	true
+23	2	Knafeh	13.0	true
+24	3	Autumn Crepe	13.0	true
+25	3	Autumn Waffle	15.0	true
+26	3	Cookies With Ice Cream	17.0	true
+27	3	Peakan White Waffle	20.0	true
+28	4	Chicken Burger	16.0	true
+29	4	Double Meat Burger	24.0	true
+30	5	Crispy Chicken	22.0	true
+31	5	Crispy Burger	25.0	true
+32	5	Broast Rezo	22.0	true
