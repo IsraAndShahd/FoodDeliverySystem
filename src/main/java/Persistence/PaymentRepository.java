@@ -20,7 +20,7 @@ public class PaymentRepository {
 				 return payment;
 			 }
 			 
-		 }
+		 } 
 		 return null;
 	 }
 	 public int nextId() {
@@ -31,6 +31,7 @@ public class PaymentRepository {
 					max = payment.getPaymentId();
 				}
 			}
-			return max + 1;
+			return max + 1; 
 	 }
 }
+ 

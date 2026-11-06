@@ -6,13 +6,13 @@ import Strategy.PricingStrategy;
 public class PricingService {
 
 	public double calculateDeliveryFee(double deliveryDistanceKm, PricingStrategy strategy) {
-		if (deliveryDistanceKm <= 0 || !Double.isFinite(deliveryDistanceKm)) {
-			throw new IllegalArgumentException("Delivery distance must be positive and finite.");
+		if (deliveryDistanceKm < 0 || !Double.isFinite(deliveryDistanceKm)) {
+			throw new IllegalArgumentException("Delivery distance must be non-negative and finite.");
 		}
 		if (strategy == null) {
 			throw new IllegalArgumentException("Pricing strategy can't be null.");
 		}
-		double fee = strategy.calculateDeliveryFee(deliveryDistanceKm);
+		double fee = deliveryDistanceKm == 0 ? 2.49 : strategy.calculateDeliveryFee(deliveryDistanceKm);
 		if (fee < 0 || !Double.isFinite(fee)) {
 			throw new IllegalArgumentException("Delivery fee must be non-negative and finite.");
 		}

@@ -15,11 +15,11 @@ public class PaymentService {
 		}
 		this.payrepo = payrepo;
 	}
-	
+	 
 	public Payment processPayment(Order order, double amount, PaymentMethod method) {
 		int id = payrepo.nextId();
 		Payment payment = new Payment(id, order, amount, method);
-		payrepo.add(payment);
+		payrepo.add(payment); 
 		return payment;
 	}
 	
@@ -29,7 +29,7 @@ public class PaymentService {
 			throw new IllegalArgumentException("This payment doesn't exist.");
 		}
 		return payment;
-	}
+	}  
 	
 	public void updatePaymentStatus(int paymentId, PaymentStatus newStatus) {
 		Payment payment = payrepo.findById(paymentId);

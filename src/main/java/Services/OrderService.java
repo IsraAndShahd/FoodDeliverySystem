@@ -30,6 +30,16 @@ public class OrderService {
 		return order;
 	}
 
+    /** Flat-fee checkout when no geographic distance has been calculated. */
+    public Order createStandardOrderWithAddress(String customerName, Restaurant restaurant,
+            List<OrderItem> orderItems, String deliveryAddress) {
+        if (deliveryAddress == null || deliveryAddress.trim().isEmpty())
+            throw new IllegalArgumentException("Please provide a delivery address.");
+        Order order = createStandardOrder(customerName, restaurant, orderItems, 0.0);
+        order.setDeliveryAddress(deliveryAddress);
+        return order;
+    }
+
 	public Order createExpressOrder(String customerName, Restaurant restaurant,  List<OrderItem> orderItems, double deliveryDistanceKm, double additionalDeliveryFee) {
 		int id = orderrepo.nextId();
 		Order order = new ExpressOrder(id, customerName, restaurant, orderItems, deliveryDistanceKm, additionalDeliveryFee);

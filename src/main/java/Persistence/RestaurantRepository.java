@@ -17,7 +17,7 @@ public class RestaurantRepository {
     public void add(Restaurant restaurant) {
         restaurants.put(restaurant.getId(), restaurant);
     }
-
+ 
     public void remove(int id) {
         restaurants.remove(id);
     }
@@ -28,7 +28,7 @@ public class RestaurantRepository {
 
     public List<Restaurant> findAll() {
         return new ArrayList<Restaurant>(restaurants.values());
-    }
+    } 
 
     /** @return an id not used by any stored restaurant */
     public int nextId() {
@@ -36,6 +36,7 @@ public class RestaurantRepository {
         for (Integer id : restaurants.keySet()) {
             max = Math.max(max, id);
         }
-        return max + 1;
+        return max + 1; 
     }
+    
 }

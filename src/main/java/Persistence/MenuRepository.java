@@ -21,7 +21,7 @@ public class MenuRepository {
 
     public void remove(int id) {
         items.remove(id);
-    }
+    } 
 
     public List<MenuItem> findByRestaurantId(int restaurantId) {
         List<MenuItem> result = new ArrayList<MenuItem>();

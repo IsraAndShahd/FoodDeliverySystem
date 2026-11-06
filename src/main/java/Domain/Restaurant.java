@@ -8,11 +8,11 @@ public class Restaurant {
     private final int id;
     private String name;
     private boolean open;
-    private final double locationX;
-    private final double locationY;
+    private double locationX;
+    private double locationY;
 
     /**
-     * @throws IllegalArgumentException if the name is null or blank
+     * @throws IllegalArgumentException if the name is null or blank 
      */
     public Restaurant(int id, String name, boolean open, double locationX, double locationY) {
         this.id = id;
@@ -23,7 +23,7 @@ public class Restaurant {
     }
 
     public int getId() {
-        return id;
+        return id; 
     }
 
     public String getName() {
@@ -54,6 +54,16 @@ public class Restaurant {
 
     public double getLocationY() {
         return locationY;
+    }
+
+    /** Updates the restaurant location after it has been created. */
+    public void setLocation(double latitude, double longitude) {
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
+                || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+            throw new IllegalArgumentException("Invalid latitude or longitude");
+        }
+        this.locationX = latitude;
+        this.locationY = longitude;
     }
 
     @Override

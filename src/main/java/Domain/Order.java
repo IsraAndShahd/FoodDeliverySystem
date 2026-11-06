@@ -19,7 +19,8 @@ public class Order {
     private final Restaurant restaurant;
     private final int itemCount;
     private final double deliveryDistanceKm;
-    private OrderStatus status = OrderStatus.PENDING;
+    private String deliveryAddress = "";
+    private OrderStatus status = OrderStatus.PENDING; 
     private Driver driver;
     private final List<OrderObserver> observers = new ArrayList<OrderObserver>();
     private final List<OrderItem> orderItems;
@@ -33,7 +34,7 @@ public class Order {
         if (customerName == null || customerName.trim().isEmpty()) {
             throw new IllegalArgumentException("Customer name must not be blank");
         }
-        if (restaurant == null) {
+        if (restaurant == null) { 
             throw new IllegalArgumentException("Restaurant is required");
         }
         int totalItems = 0;
@@ -44,8 +45,8 @@ public class Order {
     		totalItems += item.getQuantity();
 
     	}
-        if (deliveryDistanceKm <= 0) {
-            throw new IllegalArgumentException("Delivery distance must be positive");
+        if (!Double.isFinite(deliveryDistanceKm) || deliveryDistanceKm < 0) {
+            throw new IllegalArgumentException("Delivery distance must be non-negative and finite");
         }
         this.orderItems = new ArrayList<OrderItem>(orderItems);
         this.id = id;
@@ -53,6 +54,13 @@ public class Order {
         this.restaurant = restaurant;
         this.itemCount = totalItems;
         this.deliveryDistanceKm = deliveryDistanceKm;
+    }
+
+    public String getDeliveryAddress() { return deliveryAddress; }
+
+    public void setDeliveryAddress(String address) {
+        if (address == null) throw new IllegalArgumentException("Delivery address cannot be null");
+        this.deliveryAddress = address.trim();
     }
 
     public int getId() {

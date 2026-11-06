@@ -16,17 +16,18 @@ public class AuthenticationService {
 		if(username == null || username.isBlank() || password == null || password.isBlank()) {
 			return null;
 			}
-		User user = repo.findByUsername(username);
+		User user = repo.findByUsername(username); 
 
 		if (user == null) {
 		    return null;
 		}
 		if (user.getPassword().equals(password)) {
 			return user;
-		}
+		} 
 		return null;
 	}
 
-	
+	 
 	}
-
+  
+ 
