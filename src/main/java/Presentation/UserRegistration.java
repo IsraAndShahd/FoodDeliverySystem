@@ -15,6 +15,7 @@ public class UserRegistration extends JFrame {
     private final UserRepository userRepository;
 
     private JTextField usernameField;
+    private JTextField emailField;
     private JPasswordField passwordField;
     private JPasswordField confirmPasswordField;
     private JLabel feedbackLabel;
@@ -46,7 +47,7 @@ public class UserRegistration extends JFrame {
                 new LineBorder(new Color(228, 222, 243), 1),
                 new EmptyBorder(28, 32, 26, 32)));
 
-        card.setPreferredSize(new Dimension(430, 550));
+        card.setPreferredSize(new Dimension(430, 610));
 
         // Title
         JLabel title = new JLabel("Create Account");
@@ -69,6 +70,10 @@ public class UserRegistration extends JFrame {
         // Username
         usernameField = createTextField("Choose a username");
         addField(card, "USERNAME", usernameField);
+
+        card.add(Box.createVerticalStrut(15));
+        emailField = createTextField("Enter your email address");
+        addField(card, "EMAIL", emailField);
 
         // Password
         card.add(Box.createVerticalStrut(15));
@@ -260,6 +265,7 @@ public class UserRegistration extends JFrame {
     private void register() {
 
         String username = usernameField.getText().trim();
+        String email = emailField.getText().trim();
 
         String password =
                 new String(passwordField.getPassword());
@@ -267,7 +273,7 @@ public class UserRegistration extends JFrame {
         String confirmation =
                 new String(confirmPasswordField.getPassword());
 
-        if (username.isEmpty()
+        if (username.isEmpty() || email.isEmpty()
                 || password.isEmpty()
                 || confirmation.isEmpty()) {
 
@@ -308,15 +314,23 @@ public class UserRegistration extends JFrame {
             User newUser = new User(
                     username,
                     password,
-                    Role.CUSTOMER);
+                    Role.CUSTOMER, email);
 
             userRepository.addUser(newUser);
+            try {
+                UserLogin.saveRegisteredUsers();
+            } catch (java.io.IOException ex) {
+                showFeedback("Account created, but could not save it: " + ex.getMessage(), Color.RED);
+                return;
+            }
+
 
             showFeedback(
                     "Account created! You can now log in.",
                     new Color(40, 140, 95));
 
             usernameField.setText("");
+            emailField.setText("");
             passwordField.setText("");
             confirmPasswordField.setText("");
 

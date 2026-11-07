@@ -4,6 +4,13 @@ import Domain.Order;
 import Strategy.PricingStrategy;
 
 public class PricingService {
+	
+	/**
+	 * handles how orders are priced and does the calculations
+	 * @param deliveryDistanceKm the delivery distance in km
+	 * @param strategy the strategy used for pricing
+	 * @return
+	 */
 
 	public double calculateDeliveryFee(double deliveryDistanceKm, PricingStrategy strategy) {
 		if (deliveryDistanceKm < 0 || !Double.isFinite(deliveryDistanceKm)) {

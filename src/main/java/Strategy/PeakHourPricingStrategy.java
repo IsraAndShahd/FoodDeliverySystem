@@ -3,6 +3,12 @@ package Strategy;
 public class PeakHourPricingStrategy implements PricingStrategy {
 		private final PricingStrategy normalPricingStrategy;
 		private final double peakHourMultiplier;
+		
+		/**
+		 * handles the peak hour pricing
+		 * @param normalPricingStrategy gets the normal pricing strategy
+		 * @param peakHourMultiplier the fee used when it's a peak hour.
+		 */
 
 		public PeakHourPricingStrategy(PricingStrategy normalPricingStrategy, double peakHourMultiplier) {
 			if (normalPricingStrategy == null) {

@@ -4,6 +4,12 @@ public class PromotionalPricingStrategy implements PricingStrategy {
 	private final PricingStrategy normalPricingStrategy;
 	private final double discountPercentage;
 	
+	/**
+	 * handles discounts
+	 * @param normalPricingStrategy the normal pricing strategy 
+	 * @param discountPercentage the discount used on orders
+	 */
+	
 	public PromotionalPricingStrategy(PricingStrategy normalPricingStrategy, double discountPercentage) {
 		if (normalPricingStrategy == null) {
 			throw new IllegalArgumentException("Pricing strategy can't be null.");

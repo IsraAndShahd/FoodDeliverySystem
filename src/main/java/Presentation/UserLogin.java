@@ -69,6 +69,46 @@ public class UserLogin extends JFrame {
     private static final UserRepository USER_REPOSITORY =
             createUserRepository();
 
+    private static final Services.OrderEmailService ORDER_EMAIL_SERVICE = createOrderEmailService();
+
+    private static Services.OrderEmailService createOrderEmailService() {
+        io.github.cdimascio.dotenv.Dotenv dotenv = io.github.cdimascio.dotenv.Dotenv.configure()
+                .ignoreIfMissing().load();
+        String username = dotenv.get("EMAIL_USERNAME", System.getenv("EMAIL_USERNAME"));
+        String password = dotenv.get("EMAIL_PASSWORD", System.getenv("EMAIL_PASSWORD"));
+        if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+            System.err.println("Violet email disabled: set EMAIL_USERNAME and EMAIL_PASSWORD in .env");
+            return null;
+        }
+        return new Services.OrderEmailService(USER_REPOSITORY,
+                new Services.EmailService(username, password));
+    }
+
+    public static void notifyOrderPlaced(Domain.Order order) {
+        sendOrderEmail(order, false);
+    }
+
+    public static void notifyOutForDelivery(Domain.Order order) {
+        sendOrderEmail(order, true);
+    }
+
+    private static void sendOrderEmail(Domain.Order order, boolean delivery) {
+        if (ORDER_EMAIL_SERVICE == null) return;
+        Thread sender = new Thread(() -> {
+            try {
+                if (delivery) ORDER_EMAIL_SERVICE.outForDelivery(order);
+                else ORDER_EMAIL_SERVICE.orderPlaced(order);
+            } catch (RuntimeException e) {
+                System.err.println("Violet email notification failed: " + e.getMessage());
+            }
+        }, "violet-email");
+        sender.start();
+    }
+
+    static void saveRegisteredUsers() throws java.io.IOException {
+        DATA_MANAGER.saveRegisteredUsers();
+    }
+
     private static final AuthenticationService AUTHENTICATION_SERVICE =
             new AuthenticationService(USER_REPOSITORY);
 

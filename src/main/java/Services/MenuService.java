@@ -11,6 +11,12 @@ public class MenuService {
 	private final MenuRepository menurepo;
 	private final RestaurantRepository restrepo;
 	
+	/**
+	 * handles the menu and makes sure it exists and belongs to its restaurant
+	 * @param menurepo gets the menu repository
+	 * @param restrepo gets the restaurant's repository
+	 */
+	
 	public MenuService(MenuRepository menurepo, RestaurantRepository restrepo) {
 		if (menurepo == null || restrepo == null) {
 			throw new IllegalArgumentException("Repository cannot be null.");

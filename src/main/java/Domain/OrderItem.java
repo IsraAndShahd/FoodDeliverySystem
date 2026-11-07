@@ -4,6 +4,12 @@ public class OrderItem {
 	private final  MenuItem item;
 	private final  int quantity; 
 	
+	/**
+	 * 
+	 * @param item gets the item for the order
+	 * @param quantity gets the quantity of the item
+	 */
+	
 	public OrderItem (MenuItem item, int quantity) {
 		if (item == null) {
 			throw new IllegalArgumentException("Item can't be null");
@@ -21,3 +27,4 @@ public class OrderItem {
 	
 	
 }
+ 

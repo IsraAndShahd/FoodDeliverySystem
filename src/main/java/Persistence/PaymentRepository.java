@@ -2,6 +2,11 @@ package Persistence;
 
 import java.util.ArrayList;
 
+
+/**
+ * in memory store of payments
+ */
+
 import Domain.Payment;
 
 public class PaymentRepository {

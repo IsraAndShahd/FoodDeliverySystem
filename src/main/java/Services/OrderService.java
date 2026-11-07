@@ -14,6 +14,12 @@ import Domain.ScheduledOrder;
 public class OrderService {
 	private final OrderRepository orderrepo;
 	private final PricingService pricingService;
+	
+	/**
+	 * it handles the order with the pricing strategies and the repository for it, and its different types 
+	 * @param orderrepo the repository used to get the order's info
+	 * @param pricingService the service used for pricing 
+	 */
 
 	public OrderService(OrderRepository orderrepo, PricingService pricingService) {
 		if (orderrepo == null  || pricingService == null) {
@@ -38,7 +44,7 @@ public class OrderService {
         Order order = createStandardOrder(customerName, restaurant, orderItems, 0.0);
         order.setDeliveryAddress(deliveryAddress);
         return order;
-    }
+    } 
 
 	public Order createExpressOrder(String customerName, Restaurant restaurant,  List<OrderItem> orderItems, double deliveryDistanceKm, double additionalDeliveryFee) {
 		int id = orderrepo.nextId();

@@ -9,6 +9,11 @@ import Domain.PaymentStatus;
 public class PaymentService {
 	private final PaymentRepository payrepo;
 	
+	/**
+	 * handles the payment and makes sure it's stored correctly
+	 * @param payrepo the repository used to get the payment's info
+	 */
+	
 	public PaymentService(PaymentRepository payrepo) {
 		if (payrepo == null) {
 			throw new IllegalArgumentException("Repository can't be null.");

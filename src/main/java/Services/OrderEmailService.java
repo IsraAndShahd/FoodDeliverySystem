@@ -7,6 +7,12 @@ import Persistence.UserRepository;
 public class OrderEmailService {
     private final UserRepository users;
     private final EmailService emailService;
+    
+    /**
+     * sends emails to the users when an order is made and when an order is out for delivery 
+     * @param users the repository used to retrieve customer information
+     * @param emailService the service responsible for sending emails
+     */
 
     public OrderEmailService(UserRepository users, EmailService emailService) {
         this.users = users;

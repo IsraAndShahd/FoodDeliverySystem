@@ -28,6 +28,15 @@ public class DataManager {
     private final OrderRepository orders;
     private final DriverRepository drivers;
     private final File dataFolder;
+    
+    /**
+     * saves the data and manages it
+     * @param restaurants gets the restaurents from the repository
+     * @param menu gets the menu from the repository
+     * @param users gets the users from the repository
+     * @param orders gets the order from the repository
+     * @param drivers gets the drivers from the repository 
+     */
     public DataManager(RestaurantRepository restaurants, MenuRepository menu, UserRepository users,
             OrderRepository orders, DriverRepository drivers) {
         this(restaurants, menu, users, orders, drivers, new File("data"));
@@ -41,6 +50,12 @@ public class DataManager {
         this.drivers = drivers;
         this.dataFolder = dataFolder;
     }
+    
+    /**
+     * loads the previously saved application data from files.
+     *
+     * @throws IOException if an error occurs while reading the data files
+     */
     public void loadAll() throws IOException {
         loadRestaurants();
         loadMenu();
@@ -48,6 +63,10 @@ public class DataManager {
         loadOrders();
         loadDrivers();
     }
+    /**
+     * saves the data 
+     * @throws IOException if an error occurs while saving data 
+     */
     public void saveAll() throws IOException {
         File folder = dataFolder;
         if (!folder.exists() && !folder.mkdirs()) throw new IOException("Cannot create data folder");
@@ -59,7 +78,13 @@ public class DataManager {
         saveOrders();
         saveDrivers();
     }
-    // Never silently replace saved restaurant/menu data with empty repositories.
+    /**
+     * prevents saved restaurant and menu data from being overwritten
+     * by empty repositories.
+     *
+     * @param menuSnapshot the snapshot of menu data to be preserved
+     * @throws IOException if an error occurs while accessing or saving the data files
+     */
     private void protectExistingData(Map<Integer, List<MenuItem>> menuSnapshot) throws IOException {
         ArrayList<Restaurant> restaurantSnapshot = new ArrayList<Restaurant>(restaurants.findAll());
         File restaurantFile = new File(dataFolder, "restaurants.txt");
@@ -82,6 +107,13 @@ public class DataManager {
         backup(restaurantFile);
         backup(menuFile);
     }
+    
+    /**
+     * creates a backup of the application data file.
+     *
+     * @param file the data file to be backed up
+     * @throws IOException if an error occurs while creating the backup
+     */
 
     private void backup(File file) throws IOException {
         if (!file.isFile() || file.length() == 0) return;
@@ -94,6 +126,10 @@ public class DataManager {
         Files.copy(file.toPath(), destination.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
     }
 
+    /**
+     * loads restaurants. 
+     * @throws IOException if an error occurs while saving the restaurants
+     */
     private void loadRestaurants() throws IOException {
         File file = new File(dataFolder, "restaurants.txt");
         if (!file.exists()) return;
@@ -113,6 +149,11 @@ public class DataManager {
             }
         }
     }
+    
+    /**
+     * loads a menu
+     * @throws IOException if an error occurs while loading a menu
+     */
     private void loadMenu() throws IOException {
         File file = new File(dataFolder, "menu.txt");
         if (!file.exists()) return;
@@ -131,6 +172,11 @@ public class DataManager {
             }
         }
     }
+    
+    /**
+     * saves a restaurant into the file
+     * @throws IOException if an error occurs while saving restaurants
+     */
     private void saveRestaurants() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(new File(dataFolder, "restaurants.txt")), "UTF-8"))) {
@@ -153,6 +199,11 @@ public class DataManager {
             if (writer.checkError()) throw new IOException("Cannot write menu.txt");
         }
     }
+    
+    /**
+     * loads users from the file
+     * @throws IOException if an error occurs while loading users
+     */
     private void loadUsers() throws IOException {
         File file = new File(dataFolder, "users.txt");
         if (!file.exists()) return;
@@ -173,13 +224,18 @@ public class DataManager {
             }
         }
     }
+    
+    /**
+     * saves new users
+     * @throws IOException if an error occurs while saving registered users
+     */
     public void saveRegisteredUsers() throws IOException {
         if (!dataFolder.exists() && !dataFolder.mkdirs()) {
             throw new IOException("Cannot create data folder");
         }
         saveUsers();
     }
-
+    
     private void saveUsers() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(new File(dataFolder, "users.txt")), "UTF-8"))) {
@@ -190,6 +246,11 @@ public class DataManager {
             if (writer.checkError()) throw new IOException("Cannot write users.txt");
         }
     }
+    
+    /**
+     * loads orders from the file
+     * @throws IOException if an error occurs while loading orders
+     */
     private void loadOrders() throws IOException {
         File file = new File(dataFolder, "orders.txt");
         if (!file.exists()) return;
@@ -237,6 +298,11 @@ public class DataManager {
             }
         }
     }
+    
+    /**
+     * saves orders
+     * @throws IOException if an error occurs while saving orders
+     */
     private void saveOrders() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(new File(dataFolder, "orders.txt")), "UTF-8"))) {
@@ -254,6 +320,11 @@ public class DataManager {
             if (writer.checkError()) throw new IOException("Cannot write orders.txt");
         }
     }
+    
+    /**
+     * loads drivers
+     * @throws IOException if an error occurs while loading drivers
+     */
     private void loadDrivers() throws IOException {
         File file = new File(dataFolder, "drivers.txt");
         if (!file.exists()) return;
@@ -291,6 +362,11 @@ public class DataManager {
             }
         }
     }
+    
+    /**
+     * saves drivers onto the file
+     * @throws IOException if an error occurs while saving drivers
+     */
     private void saveDrivers() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(new File(dataFolder, "drivers.txt")), "UTF-8"))) {

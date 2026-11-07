@@ -5,7 +5,15 @@ public class Payment {
 	private final  Order order;
 	private final double amount;
 	private PaymentMethod method;
-	private PaymentStatus status;
+	private PaymentStatus status; 
+	
+	/**
+	 * 
+	 * @param paymentId introduces an id for the payment
+	 * @param order gets the order that should be paid for
+	 * @param amount gets the amount of the payment
+	 * @param method gets the payment method
+	 */
 	
 	public Payment(int paymentId, Order order, double amount, PaymentMethod method) {
 		if (order == null) {

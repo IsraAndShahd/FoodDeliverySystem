@@ -4,6 +4,17 @@ import java.util.List;
 
 public class ExpressOrder extends Order {
 	private final double additionalDeliveryFee;
+	
+	/**
+	 * Creates an express order with an additional delivery fee.
+	 *
+	 * @param id the unique identifier of the order
+	 * @param customerName the name of the customer placing the order
+	 * @param restaurant the restaurant preparing the order
+	 * @param orderItems the list of items included in the order
+	 * @param deliveryDistanceKm the delivery distance in kilometres
+	 * @param additionalDeliveryFee the extra fee charged for express delivery
+	 */
 
 	public ExpressOrder(int id, String customerName, Restaurant restaurant, List<OrderItem> orderItems, double deliveryDistanceKm, double additionalDeliveryFee) {
 
@@ -19,5 +30,5 @@ public class ExpressOrder extends Order {
 		return additionalDeliveryFee;
 	}
 	
-
+ 
 }

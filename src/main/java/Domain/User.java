@@ -22,6 +22,14 @@ public class User {
 		this.password = password;
 		this.role = role;
 	}
+	/**
+	 * Creates a new user with the provided account information.
+	 *
+	 * @param username the username used to log in
+	 * @param password the user's account password
+	 * @param role the user's role in the application
+	 * @param email the user's email address for notifications
+	 */
 	
 	public User(String username, String password, Role role, String email) {
         this(username, password, role);

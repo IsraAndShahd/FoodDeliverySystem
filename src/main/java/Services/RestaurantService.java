@@ -7,6 +7,12 @@ import Domain.Restaurant;
 
 public class RestaurantService {
 	private final RestaurantRepository restrepo;
+	
+	/**
+	 * it handles the restaurants and how they are stored in their repos, 
+	 * adds restaurants and removes them
+	 * @param restrepo the repository used to get the restaurants info
+	 */
 		
 	public RestaurantService(RestaurantRepository restrepo ) {
 		if (restrepo == null) {

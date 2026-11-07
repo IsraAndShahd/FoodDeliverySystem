@@ -10,6 +10,10 @@ import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 
+/**
+ * email service that handles the email sending
+ */
+
 public class EmailService {
     private final String username;
     private final String password;

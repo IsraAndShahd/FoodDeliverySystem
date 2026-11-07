@@ -7,6 +7,9 @@ import Domain.User;
 public class UserRepository {
     private final ArrayList<User> users;
 
+    /** 
+     * in memory store of users
+     */
     public UserRepository() {
         this.users = new ArrayList<>();
     }

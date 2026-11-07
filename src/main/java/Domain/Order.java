@@ -26,9 +26,13 @@ public class Order {
     private final List<OrderItem> orderItems;
 
     /**
-     * @param itemCount          number of items in the order, must be positive
-     * @param deliveryDistanceKm distance from the restaurant to the customer, must be positive
-     * @throws IllegalArgumentException if any argument is invalid
+     * Creates an order for a customer at a restaurant.
+     *
+     * @param id the unique order identifier
+     * @param customerName the name of the customer
+     * @param restaurant the restaurant receiving the order
+     * @param orderItems the items included in the order
+     * @param deliveryDistanceKm the delivery distance in kilometres
      */
     public Order(int id, String customerName, Restaurant restaurant, List<OrderItem> orderItems, double deliveryDistanceKm) {
         if (customerName == null || customerName.trim().isEmpty()) {

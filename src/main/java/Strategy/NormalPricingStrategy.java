@@ -3,6 +3,11 @@ package Strategy;
 public class NormalPricingStrategy implements PricingStrategy {
 	private final double baseFee;
 	private final double feePerKm;
+	/**
+	 * handles how orders are priced, in this one it handles the normal pricing
+	 * @param baseFee the base fee to charge the customer
+	 * @param feePerKm the fee used to charge the customer by the km
+	 */
 
 	public NormalPricingStrategy(double baseFee, double feePerKm) {
 		if (baseFee < 0 || !Double.isFinite(baseFee)) {
