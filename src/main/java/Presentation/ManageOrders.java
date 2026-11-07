@@ -180,6 +180,9 @@ public class ManageOrders extends JPanel {
         }
         try {
             statusService.changeStatus(order, target);
+            if (target == OrderStatus.OUT_FOR_DELIVERY) {
+                UserLogin.notifyOutForDelivery(order);
+            }
         } catch (IllegalStateException e) {
             ManagerDashboard.showError(this, e);
         }

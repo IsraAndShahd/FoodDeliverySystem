@@ -484,6 +484,7 @@ public class OrderSummary extends JFrame {
                 // Pickup orders have no delivery distance or delivery address.
                 savedOrder = service.createStandardOrder(customerName, selectedRestaurant, backendItems, 0.0);
             }
+            UserLogin.notifyOrderPlaced(savedOrder);
             placeOrderButton.setEnabled(false);
             feedback.setText("Order #" + savedOrder.getId() + " placed successfully!");
             onBack = null;

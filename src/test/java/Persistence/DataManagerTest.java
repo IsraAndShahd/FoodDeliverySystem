@@ -212,4 +212,46 @@ public class DataManagerTest {
             Files.deleteIfExists(folder.toPath());
         }
     }
+
+    @Test
+    void testSaveAndLoadUserEmail() throws IOException {
+        File folder = Files.createTempDirectory("data-manager-test-").toFile();
+        try {
+            UserRepository users = new UserRepository();
+            users.addUser(new User("isra", "1234", Role.CUSTOMER, "isra@example.com"));
+            DataManager manager = new DataManager(new RestaurantRepository(), new MenuRepository(),
+                    users, new OrderRepository(), new DriverRepository(), folder);
+            manager.saveAll();
+
+            UserRepository loadedUsers = new UserRepository();
+            DataManager loadedManager = new DataManager(new RestaurantRepository(), new MenuRepository(),
+                    loadedUsers, new OrderRepository(), new DriverRepository(), folder);
+            loadedManager.loadAll();
+
+            assertEquals("isra@example.com", loadedUsers.findByUsername("isra").getEmail());
+        } finally {
+            File[] files = folder.listFiles();
+            if (files != null) for (File file : files) Files.deleteIfExists(file.toPath());
+            Files.deleteIfExists(folder.toPath());
+        }
+    }
+
+    @Test
+    void testLoadOldUserWithoutEmail() throws IOException {
+        File folder = Files.createTempDirectory("data-manager-test-").toFile();
+        try {
+            Files.write(new File(folder, "users.txt").toPath(),
+                    Arrays.asList("isra\t1234\tCUSTOMER"), StandardCharsets.UTF_8);
+            UserRepository users = new UserRepository();
+            DataManager manager = new DataManager(new RestaurantRepository(), new MenuRepository(),
+                    users, new OrderRepository(), new DriverRepository(), folder);
+            manager.loadAll();
+
+            assertEquals("", users.findByUsername("isra").getEmail());
+        } finally {
+            File[] files = folder.listFiles();
+            if (files != null) for (File file : files) Files.deleteIfExists(file.toPath());
+            Files.deleteIfExists(folder.toPath());
+        }
+    }
 }

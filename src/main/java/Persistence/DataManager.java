@@ -161,10 +161,11 @@ public class DataManager {
                 String line = scanner.nextLine();
                 if (line.trim().isEmpty()) continue;
                 String[] data = line.split("\t", -1);
-                if (data.length != 3) throw new IOException("Invalid user record: " + line);
+                if (data.length != 3 && data.length != 4) throw new IOException("Invalid user record: " + line);
                 try {
                     if (users.findByUsername(data[0]) == null) {
-                        users.addUser(new User(data[0], data[1], Role.valueOf(data[2])));
+                        users.addUser(new User(data[0], data[1], Role.valueOf(data[2]),
+                                data.length == 4 ? data[3] : ""));
                     }
                 } catch (IllegalArgumentException e) {
                     throw new IOException("Invalid user record: " + line, e);
@@ -172,12 +173,19 @@ public class DataManager {
             }
         }
     }
+    public void saveRegisteredUsers() throws IOException {
+        if (!dataFolder.exists() && !dataFolder.mkdirs()) {
+            throw new IOException("Cannot create data folder");
+        }
+        saveUsers();
+    }
+
     private void saveUsers() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(new File(dataFolder, "users.txt")), "UTF-8"))) {
             for (User user : users.findAll()) {
                 writer.println(safe(user.getUsername()) + "\t"
-                        + safe(user.getPassword()) + "\t" + user.getRole());
+                        + safe(user.getPassword()) + "\t" + user.getRole() + "\t" + safe(user.getEmail()));
             }
             if (writer.checkError()) throw new IOException("Cannot write users.txt");
         }
