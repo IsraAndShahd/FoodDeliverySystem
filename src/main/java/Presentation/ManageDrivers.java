@@ -32,9 +32,9 @@ public class ManageDrivers extends JPanel {
 
     private final DriverRepository driverRepository;
 
-    private final DefaultTableModel model = ManagerDashboard.readOnlyModel(
+    private final DefaultTableModel model = readOnlyModel(
             "ID", "Name", "Type", "Status", "Max km", "Max items", "Speed km/h", "Location");
-    private final JTable table = ManagerDashboard.styledTable(model);
+    private final JTable table = styledTable(model);
     private final JTextField nameField = new JTextField(12);
     private final JComboBox<String> typeCombo =
             new JComboBox<String>(new String[] {BICYCLE, MOTORCYCLE, CAR, ELECTRIC});
@@ -55,9 +55,9 @@ public class ManageDrivers extends JPanel {
         batteryField.setEnabled(false);
         typeCombo.addActionListener(e -> batteryField.setEnabled(ELECTRIC.equals(typeCombo.getSelectedItem())));
 
-        JButton addButton = ManagerDashboard.primaryButton("Add Driver");
+        JButton addButton = primaryButton("Add Driver");
         addButton.addActionListener(e -> addDriver());
-        JButton removeButton = ManagerDashboard.primaryButton("Remove");
+        JButton removeButton = primaryButton("Remove");
         removeButton.addActionListener(e -> removeSelected());
 
         JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -68,7 +68,7 @@ public class ManageDrivers extends JPanel {
         form.add(typeCombo);
         form.add(ManagerDashboard.label("Battery km"));
         form.add(batteryField);
-        JButton mapButton = ManagerDashboard.primaryButton("Choose on Map");
+        JButton mapButton = primaryButton("Choose on Map");
         mapButton.addActionListener(e -> MapLocationPicker.pick(this, (lat, lon) -> {
             xField.setText(String.valueOf(lat));
             yField.setText(String.valueOf(lon));
@@ -145,5 +145,36 @@ public class ManageDrivers extends JPanel {
         }
         driverRepository.remove(driver.getId());
         refresh();
+    }
+
+    private static DefaultTableModel readOnlyModel(String... columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    private static JTable styledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setRowHeight(28);
+        table.setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.PLAIN, 13));
+        table.getTableHeader().setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.BOLD, 13));
+        table.setSelectionBackground(ManagerDashboard.SELECTION);
+        table.setSelectionForeground(ManagerDashboard.DARK_PURPLE);
+        table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        return table;
+    }
+
+    private static JButton primaryButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.BOLD, 13));
+        button.setForeground(java.awt.Color.WHITE);
+        button.setBackground(ManagerDashboard.PURPLE);
+        button.setFocusPainted(false);
+        button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        button.setPreferredSize(new java.awt.Dimension(button.getPreferredSize().width + 10, 34));
+        return button;
     }
 }

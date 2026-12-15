@@ -33,8 +33,8 @@ public class ManageMenu extends JPanel {
 
     private final JComboBox<Restaurant> restaurantCombo = new JComboBox<Restaurant>();
     private final DefaultTableModel model =
-            ManagerDashboard.readOnlyModel("ID", "Item", "Price", "Availability");
-    private final JTable table = ManagerDashboard.styledTable(model);
+            readOnlyModel("ID", "Item", "Price", "Availability");
+    private final JTable table = styledTable(model);
     private final JTextField nameField = new JTextField(14);
     private final JTextField priceField = new JTextField(6);
 
@@ -56,11 +56,11 @@ public class ManageMenu extends JPanel {
             }
         });
 
-        JButton addButton = ManagerDashboard.primaryButton("Add Item");
+        JButton addButton = primaryButton("Add Item");
         addButton.addActionListener(e -> addItem());
-        JButton toggleButton = ManagerDashboard.primaryButton("Available / Unavailable");
+        JButton toggleButton = primaryButton("Available / Unavailable");
         toggleButton.addActionListener(e -> toggleAvailability());
-        JButton removeButton = ManagerDashboard.primaryButton("Remove");
+        JButton removeButton = primaryButton("Remove");
         removeButton.addActionListener(e -> removeSelected());
 
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -71,7 +71,7 @@ public class ManageMenu extends JPanel {
         top.add(nameField);
         top.add(ManagerDashboard.label("Price"));
         top.add(priceField);
-        JButton imageButton = ManagerDashboard.primaryButton("Choose Image");
+        JButton imageButton = primaryButton("Choose Image");
         imageButton.addActionListener(e -> {
             File image = ImageManager.choose(this);
             if (image != null) {
@@ -84,7 +84,7 @@ public class ManageMenu extends JPanel {
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         actions.setOpaque(false);
-        JButton editImageButton = ManagerDashboard.primaryButton("Add / Change Image");
+        JButton editImageButton = primaryButton("Add / Change Image");
         editImageButton.addActionListener(e -> editSelectedImage());
         actions.add(editImageButton);
         actions.add(toggleButton);
@@ -190,5 +190,36 @@ public class ManageMenu extends JPanel {
             return null;
         }
         return shown.get(row);
+    }
+
+    private static DefaultTableModel readOnlyModel(String... columns) {
+        return new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    private static JTable styledTable(DefaultTableModel model) {
+        JTable table = new JTable(model);
+        table.setRowHeight(28);
+        table.setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.PLAIN, 13));
+        table.getTableHeader().setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.BOLD, 13));
+        table.setSelectionBackground(ManagerDashboard.SELECTION);
+        table.setSelectionForeground(ManagerDashboard.DARK_PURPLE);
+        table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        return table;
+    }
+
+    private static JButton primaryButton(String text) {
+        JButton button = new JButton(text);
+        button.setFont(new java.awt.Font(ManagerDashboard.FONT, java.awt.Font.BOLD, 13));
+        button.setForeground(java.awt.Color.WHITE);
+        button.setBackground(ManagerDashboard.PURPLE);
+        button.setFocusPainted(false);
+        button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        button.setPreferredSize(new java.awt.Dimension(button.getPreferredSize().width + 10, 34));
+        return button;
     }
 }

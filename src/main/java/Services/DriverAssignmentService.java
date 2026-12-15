@@ -34,26 +34,28 @@ public class DriverAssignmentService {
      *                               or no available driver can handle it
      */
     public Driver assign(Order order) {
-        if (order.getDriver() != null) {
+        if (order.getDriver() == null) {
+            if (order.getStatus() != OrderStatus.DELIVERED) {
+                if (order.getStatus() != OrderStatus.CANCELLED) {
+                    List<Driver> eligible = new ArrayList<Driver>();
+                    for (Driver driver : driverRepository.findAvailable()) {
+                        if (driver.canDeliver(order.getDeliveryDistanceKm(), order.getItemCount())) {
+                            eligible.add(driver);
+                        }
+                    }
+                    if (!eligible.isEmpty()) {
+                        Driver chosen = strategy.selectDriver(eligible, order.getRestaurant());
+                        chosen.markBusy();
+                        order.assignDriver(chosen);
+                        return chosen;
+                    } else {
+                        throw new IllegalStateException("No available driver can deliver order #" + order.getId());
+                    }
+                }
+            }
+            throw new IllegalStateException("Cannot assign a driver to a " + order.getStatus() + " order");
+        } else {
             throw new IllegalStateException("Order #" + order.getId() + " already has a driver");
         }
-        if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
-            throw new IllegalStateException("Cannot assign a driver to a " + order.getStatus() + " order");
-        }
-
-        List<Driver> eligible = new ArrayList<Driver>();
-        for (Driver driver : driverRepository.findAvailable()) {
-            if (driver.canDeliver(order.getDeliveryDistanceKm(), order.getItemCount())) {
-                eligible.add(driver);
-            }
-        }
-        if (eligible.isEmpty()) {
-            throw new IllegalStateException("No available driver can deliver order #" + order.getId());
-        }
-
-        Driver chosen = strategy.selectDriver(eligible, order.getRestaurant());
-        chosen.markBusy();
-        order.assignDriver(chosen);
-        return chosen;
     }
 }

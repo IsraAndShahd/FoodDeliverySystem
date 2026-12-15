@@ -14,6 +14,7 @@ import Domain.ScheduledOrder;
 public class OrderService {
 	private final OrderRepository orderrepo;
 	private final PricingService pricingService;
+	private int lastOrderId;
 	
 	/**
 	 * it handles the order with the pricing strategies and the repository for it, and its different types 
@@ -42,6 +43,7 @@ public class OrderService {
         if (deliveryAddress == null || deliveryAddress.trim().isEmpty())
             throw new IllegalArgumentException("Please provide a delivery address.");
         Order order = createStandardOrder(customerName, restaurant, orderItems, 0.0);
+        deliveryAddress.trim();
         order.setDeliveryAddress(deliveryAddress);
         return order;
     } 
@@ -75,7 +77,8 @@ public class OrderService {
 	
 	public double calculateOrderTotal(int orderId, PricingStrategy strategy) {
 		Order order = findOrderById(orderId);
-		double foodSubtotal = order.calculateSubtotal();
+		double foodSubtotal = 0.0;
+		foodSubtotal = order.calculateSubtotal();
 		return pricingService.calculateFinalBill(order, foodSubtotal, strategy);
 	}
 	

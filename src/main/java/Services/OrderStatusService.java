@@ -33,7 +33,26 @@ public class OrderStatusService {
      * @return {@code true} if moving from {@code from} to {@code to} is allowed
      */
     public boolean isValidTransition(OrderStatus from, OrderStatus to) {
-        return ALLOWED.get(from).contains(to);
+        if (from == OrderStatus.PENDING && to == OrderStatus.CONFIRMED) {
+            return true;
+        }
+        if (from == OrderStatus.PENDING && to == OrderStatus.CANCELLED) {
+            return true;
+        }
+        if (from == OrderStatus.CONFIRMED && to == OrderStatus.PREPARING) {
+            return true;
+        }
+        if (from == OrderStatus.PREPARING && to == OrderStatus.READY) {
+            return true;
+        }
+        if (from == OrderStatus.READY && to == OrderStatus.OUT_FOR_DELIVERY) {
+            return true;
+        }
+        if (from == OrderStatus.OUT_FOR_DELIVERY && to == OrderStatus.DELIVERED) {
+            return true;
+        }
+        java.util.Objects.requireNonNull(from);
+        return false;
     }
 
     /**

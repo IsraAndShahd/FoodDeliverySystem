@@ -95,7 +95,7 @@ public class ManagerDashboard extends JFrame {
         ManageDrivers drivers = new ManageDrivers(driverRepository);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font(FONT, Font.BOLD, 14));
+        tabs.setFont(new Font("Georgia", Font.BOLD, 14));
         addTab(tabs, "Orders", orders, orders::refresh);
         addTab(tabs, "Drivers", drivers, drivers::refresh);
         addTab(tabs, "Restaurants", restaurants, restaurants::refresh);
@@ -103,7 +103,7 @@ public class ManagerDashboard extends JFrame {
         tabs.addChangeListener(e -> refreshers.get(tabs.getSelectedIndex()).run());
 
         JLabel header = new JLabel("Manager Dashboard");
-        header.setFont(new Font(FONT, Font.BOLD, 22));
+        header.setFont(new Font("Georgia", Font.BOLD, 22));
         header.setForeground(Color.WHITE);
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(DARK_PURPLE);
@@ -144,8 +144,8 @@ public class ManagerDashboard extends JFrame {
     static JTable styledTable(DefaultTableModel model) {
         JTable table = new JTable(model);
         table.setRowHeight(28);
-        table.setFont(new Font(FONT, Font.PLAIN, 13));
-        table.getTableHeader().setFont(new Font(FONT, Font.BOLD, 13));
+        table.setFont(new Font("Georgia", Font.PLAIN, 13));
+        table.getTableHeader().setFont(new Font("Georgia", Font.BOLD, 13));
         table.setSelectionBackground(SELECTION);
         table.setSelectionForeground(DARK_PURPLE);
         table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -154,7 +154,7 @@ public class ManagerDashboard extends JFrame {
 
     static JButton primaryButton(String text) {
         JButton button = new JButton(text);
-        button.setFont(new Font(FONT, Font.BOLD, 13));
+        button.setFont(new Font("Georgia", Font.BOLD, 13));
         button.setForeground(Color.WHITE);
         button.setBackground(PURPLE);
         button.setFocusPainted(false);
@@ -165,7 +165,7 @@ public class ManagerDashboard extends JFrame {
 
     static JLabel label(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font(FONT, Font.BOLD, 12));
+        label.setFont(new Font("Georgia", Font.BOLD, 12));
         label.setForeground(DARK_PURPLE);
         return label;
     }

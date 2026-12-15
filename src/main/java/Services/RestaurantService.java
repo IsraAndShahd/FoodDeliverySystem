@@ -38,6 +38,9 @@ public class RestaurantService {
 		if (restaurant == null) {
 			throw new IllegalArgumentException("This restaurant doesn't exist.");
 		}
+		if (newName != null) {
+			newName.trim();
+		}
 		restaurant.setName(newName);
 	}
 	public void updateRestaurantStatus(int id, boolean open) {
@@ -45,9 +48,17 @@ public class RestaurantService {
 		if (restaurant == null) {
 			throw new IllegalArgumentException("This restaurant doesn't exist.");
 		}
-		restaurant.setOpen(open);
+		if (open) {
+			restaurant.setOpen(true);
+		} else {
+			restaurant.setOpen(false);
+		}
 		
 	}
+	private boolean restaurantExists(int id) {
+		return restrepo.findById(id) != null;
+	}
+
 	public void removeRestaurant(int id) {
 		Restaurant restaurant = restrepo.findById(id);
 		if (restaurant == null) {

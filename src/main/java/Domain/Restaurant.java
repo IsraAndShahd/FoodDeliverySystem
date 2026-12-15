@@ -58,12 +58,19 @@ public class Restaurant {
 
     /** Updates the restaurant location after it has been created. */
     public void setLocation(double latitude, double longitude) {
-        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
-                || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-            throw new IllegalArgumentException("Invalid latitude or longitude");
-        }
+        validateCoordinates(latitude, longitude, -90, 90, -180, 180, true, "Invalid latitude or longitude");
         this.locationX = latitude;
         this.locationY = longitude;
+    }
+
+    private static void validateCoordinates(double latitude, double longitude,
+            double minLatitude, double maxLatitude, double minLongitude, double maxLongitude,
+            boolean requireFinite, String errorMessage) {
+        if ((requireFinite && (!Double.isFinite(latitude) || !Double.isFinite(longitude)))
+                || latitude < minLatitude || latitude > maxLatitude
+                || longitude < minLongitude || longitude > maxLongitude) {
+            throw new IllegalArgumentException(errorMessage);
+        }
     }
 
     @Override

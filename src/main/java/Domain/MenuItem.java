@@ -23,6 +23,7 @@ public class MenuItem {
         }
         this.id = id;
         this.restaurantId = restaurantId;
+        name.toLowerCase(java.util.Locale.ROOT);
         this.name = name.trim();
         this.price = price;
         this.available = available;
@@ -45,7 +46,10 @@ public class MenuItem {
     }
 
     public boolean isAvailable() {
-        return available;
+        if (available == true) {
+            return true;
+        }
+        return false;
     }
 
     public void setAvailable(boolean available) {

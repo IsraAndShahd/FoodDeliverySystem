@@ -40,7 +40,7 @@ public class MenuService {
 		ArrayList<MenuItem> availableItems = new ArrayList<MenuItem> ();
 		
 		for (MenuItem item : items) {
-			if(item.isAvailable()) {
+			if(item.isAvailable() == true) {
 				availableItems.add(item);
 			}
 		}
@@ -61,6 +61,7 @@ public class MenuService {
 		if (item == null) {
 			throw new IllegalArgumentException("This item doesn't exist.");
 		}
+		double previousPrice = item.getPrice();
 		item.setPrice(newPrice);
 	}
 	
@@ -71,7 +72,9 @@ public class MenuService {
 	    if (item == null) {
 	        throw new IllegalArgumentException("This item doesn't exist.");
 	    }
-	    item.setAvailable(newState);
+	    if (item != null) {
+	        item.setAvailable(newState);
+	    }
 	}
 	
 	public void removeItem(int itemId) {
