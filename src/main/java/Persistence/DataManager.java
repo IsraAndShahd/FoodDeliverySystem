@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 public class DataManager {
+    private static final String RESTAURANTS_FILE = "restaurants.txt";
+    private static final String MENU_FILE = "menu.txt";
+
     private final RestaurantRepository restaurants;
     private final MenuRepository menu;
     private final UserRepository users;
@@ -87,8 +90,8 @@ public class DataManager {
      */
     private void protectExistingData(Map<Integer, List<MenuItem>> menuSnapshot) throws IOException {
         ArrayList<Restaurant> restaurantSnapshot = new ArrayList<Restaurant>(restaurants.findAll());
-        File restaurantFile = new File(dataFolder, "restaurants.txt");
-        File menuFile = new File(dataFolder, "menu.txt");
+        File restaurantFile = new File(dataFolder, RESTAURANTS_FILE);
+        File menuFile = new File(dataFolder, MENU_FILE);
         if (restaurantFile.isFile() && restaurantFile.length() > 0
                 && restaurantSnapshot.isEmpty()) {
             throw new IOException("Save cancelled: restaurants.txt has data, but no restaurants are loaded. "
@@ -131,7 +134,7 @@ public class DataManager {
      * @throws IOException if an error occurs while saving the restaurants
      */
     private void loadRestaurants() throws IOException {
-        File file = new File(dataFolder, "restaurants.txt");
+        File file = new File(dataFolder, RESTAURANTS_FILE);
         if (!file.exists()) return;
         try (Scanner scanner = new Scanner(file, "UTF-8")) {
             while (scanner.hasNextLine()) {
@@ -155,7 +158,7 @@ public class DataManager {
      * @throws IOException if an error occurs while loading a menu
      */
     private void loadMenu() throws IOException {
-        File file = new File(dataFolder, "menu.txt");
+        File file = new File(dataFolder, MENU_FILE);
         if (!file.exists()) return;
         try (Scanner scanner = new Scanner(file, "UTF-8")) {
             while (scanner.hasNextLine()) {
@@ -179,7 +182,7 @@ public class DataManager {
      */
     private void saveRestaurants() throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
-                new FileOutputStream(new File(dataFolder, "restaurants.txt")), "UTF-8"))) {
+                new FileOutputStream(new File(dataFolder, RESTAURANTS_FILE)), "UTF-8"))) {
             for (Restaurant r : restaurants.findAll()) {
                 writer.println(r.getId() + "\t" + safe(r.getName()) + "\t" + r.isOpen()
                         + "\t" + r.getLocationX() + "\t" + r.getLocationY());
@@ -189,7 +192,7 @@ public class DataManager {
     }
     private void saveMenu(Map<Integer, List<MenuItem>> menuSnapshot) throws IOException {
         try (PrintWriter writer = new PrintWriter(new OutputStreamWriter(
-                new FileOutputStream(new File(dataFolder, "menu.txt")), "UTF-8"))) {
+                new FileOutputStream(new File(dataFolder, MENU_FILE)), "UTF-8"))) {
             for (List<MenuItem> items : menuSnapshot.values()) {
                 for (MenuItem item : items) {
                     writer.println(item.getId() + "\t" + item.getRestaurantId() + "\t"
@@ -258,44 +261,57 @@ public class DataManager {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
                 if (line.trim().isEmpty()) continue;
-                String[] data = line.split("\t", -1);
-                if (data.length != 7) throw new IOException("Invalid order record: " + line);
                 try {
-                    int id = Integer.parseInt(data[0]);
-                    Restaurant restaurant = restaurants.findById(Integer.parseInt(data[2]));
-                    if (restaurant == null) throw new IOException("Restaurant missing for order " + id);
-                    ArrayList<OrderItem> items = new ArrayList<OrderItem>();
-                    if (!data[6].isEmpty()) {
-                        for (String part : data[6].split(",")) {
-                            String[] pair = part.split(":", -1);
-                            if (pair.length != 2) throw new IOException("Invalid items for order " + id);
-                            MenuItem item = menu.findById(Integer.parseInt(pair[0]));
-                            if (item == null) throw new IOException("Menu item missing for order " + id);
-                            items.add(new OrderItem(item, Integer.parseInt(pair[1])));
-                        }
-                    }
-                    
-                    ArrayList<MenuItem> unavailable = new ArrayList<MenuItem>();
-                    for (OrderItem item : items) {
-                        if (!item.getItem().isAvailable()) {
-                            item.getItem().setAvailable(true);
-                            unavailable.add(item.getItem());
-                        }
-                    }
-                    Order order;
-                    try {
-                        order = new Order(id, data[1], restaurant, items,
-                                Double.parseDouble(data[3]));
-                    } finally {
-                        for (MenuItem item : unavailable) item.setAvailable(false);
-                    }
-                    order.setDeliveryAddress(data[4]);
-                    order.setStatus(OrderStatus.valueOf(data[5]));
-                    orders.add(order);
+                    orders.add(parseOrder(line));
                 } catch (IllegalArgumentException e) {
                     throw new IOException("Invalid order record: " + line, e);
                 }
             }
+        }
+    }
+
+    private Order parseOrder(String line) throws IOException {
+        String[] data = line.split("\t", -1);
+        if (data.length != 7) throw new IOException("Invalid order record: " + line);
+
+        int id = Integer.parseInt(data[0]);
+        Restaurant restaurant = restaurants.findById(Integer.parseInt(data[2]));
+        if (restaurant == null) throw new IOException("Restaurant missing for order " + id);
+
+        List<OrderItem> items = parseOrderItems(data[6], id);
+        Order order = restoreOrder(id, data[1], restaurant, items, Double.parseDouble(data[3]));
+        order.setDeliveryAddress(data[4]);
+        order.setStatus(OrderStatus.valueOf(data[5]));
+        return order;
+    }
+
+    private List<OrderItem> parseOrderItems(String record, int id) throws IOException {
+        List<OrderItem> items = new ArrayList<>();
+        if (record.isEmpty()) return items;
+
+        for (String part : record.split(",")) {
+            String[] pair = part.split(":", -1);
+            if (pair.length != 2) throw new IOException("Invalid items for order " + id);
+            MenuItem item = menu.findById(Integer.parseInt(pair[0]));
+            if (item == null) throw new IOException("Menu item missing for order " + id);
+            items.add(new OrderItem(item, Integer.parseInt(pair[1])));
+        }
+        return items;
+    }
+
+    private Order restoreOrder(int id, String customerName, Restaurant restaurant,
+            List<OrderItem> items, double distance) {
+        List<MenuItem> unavailable = new ArrayList<>();
+        try {
+            for (OrderItem item : items) {
+                if (!item.getItem().isAvailable()) {
+                    item.getItem().setAvailable(true);
+                    unavailable.add(item.getItem());
+                }
+            }
+            return new Order(id, customerName, restaurant, items, distance);
+        } finally {
+            for (MenuItem item : unavailable) item.setAvailable(false);
         }
     }
     

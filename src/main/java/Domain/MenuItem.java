@@ -23,7 +23,6 @@ public class MenuItem {
         }
         this.id = id;
         this.restaurantId = restaurantId;
-        name.toLowerCase(java.util.Locale.ROOT);
         this.name = name.trim();
         this.price = price;
         this.available = available;

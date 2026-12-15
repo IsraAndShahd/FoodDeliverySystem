@@ -43,7 +43,6 @@ public class OrderService {
         if (deliveryAddress == null || deliveryAddress.trim().isEmpty())
             throw new IllegalArgumentException("Please provide a delivery address.");
         Order order = createStandardOrder(customerName, restaurant, orderItems, 0.0);
-        deliveryAddress.trim();
         order.setDeliveryAddress(deliveryAddress);
         return order;
     } 

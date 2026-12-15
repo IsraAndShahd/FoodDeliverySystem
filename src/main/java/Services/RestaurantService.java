@@ -38,9 +38,6 @@ public class RestaurantService {
 		if (restaurant == null) {
 			throw new IllegalArgumentException("This restaurant doesn't exist.");
 		}
-		if (newName != null) {
-			newName.trim();
-		}
 		restaurant.setName(newName);
 	}
 	public void updateRestaurantStatus(int id, boolean open) {
