@@ -3,13 +3,50 @@ package Domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 class ScheduledOrderTest {
+
+	private Clock deliveryClock() {
+		Clock clock = mock(Clock.class);
+		when(clock.instant()).thenReturn(Instant.parse("2026-12-15T10:00:00Z"));
+		when(clock.getZone()).thenReturn(ZoneOffset.ofHours(2));
+		return clock;
+	}
+
+	@Test
+	void testDeliveryAtCurrentTimeIsRejected() {
+		Restaurant restaurant = new Restaurant(1, "Trio", true, 2.5, 3.4);
+		List<OrderItem> items = new ArrayList<>();
+		items.add(new OrderItem(new MenuItem(3, 1, "wrap", 12.5, true), 2));
+		LocalDateTime noon = LocalDateTime.of(2026, 12, 15, 12, 0);
+		Clock clock = deliveryClock();
+
+		IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+				() -> new ScheduledOrder(2, "Isra", restaurant, items, 5.7, noon, clock));
+		assertEquals("Scheduled delivery time must be in the future.", error.getMessage());
+	}
+
+	@Test
+	void testDeliveryOneSecondLaterIsAccepted() {
+		Restaurant restaurant = new Restaurant(1, "Trio", true, 2.5, 3.4);
+		List<OrderItem> items = new ArrayList<>();
+		items.add(new OrderItem(new MenuItem(3, 1, "wrap", 12.5, true), 2));
+		LocalDateTime delivery = LocalDateTime.of(2026, 12, 15, 12, 0, 1);
+
+		ScheduledOrder order = new ScheduledOrder(2, "Isra", restaurant, items, 5.7, delivery, deliveryClock());
+		assertEquals(delivery, order.getScheduledDeliveryTime());
+	}
 
 	@Test
 	void testScheduledOrderCreation() {

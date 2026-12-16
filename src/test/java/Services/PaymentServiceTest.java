@@ -20,6 +20,20 @@ import Persistence.PaymentRepository;
 class PaymentServiceTest {
 
 	@Test
+	void testFailedCashPaymentCannotBeCompleted() {
+		PaymentService service = mock(PaymentService.class);
+		Payment payment = new Payment(7, mock(Order.class), 25.0, PaymentMethod.CASH);
+		when(service.findPaymentById(7)).thenReturn(payment);
+		doCallRealMethod().when(service).updatePaymentStatus(eq(7), any(PaymentStatus.class));
+
+		service.updatePaymentStatus(7, PaymentStatus.FAILED);
+		assertEquals(PaymentStatus.FAILED, payment.getPaymentStatus());
+		assertThrows(IllegalArgumentException.class,
+				() -> service.updatePaymentStatus(7, PaymentStatus.COMPLETED));
+		assertEquals(PaymentStatus.FAILED, payment.getPaymentStatus());
+	}
+
+	@Test
 	void testNullPaymentRepository() {
 		assertThrows(IllegalArgumentException.class, () -> {
 			new PaymentService(null);

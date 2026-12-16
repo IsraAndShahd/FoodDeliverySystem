@@ -37,10 +37,7 @@ public class PaymentService {
 	}  
 	
 	public void updatePaymentStatus(int paymentId, PaymentStatus newStatus) {
-		Payment payment = payrepo.findById(paymentId);
-		if (payment == null) {
-			throw new IllegalArgumentException("This payment doesn't exist.");
-		}
+		Payment payment = findPaymentById(paymentId);
 		if (newStatus == null) {
 			throw new IllegalArgumentException("Payment status can't be null.");
 		}
